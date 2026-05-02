@@ -73,7 +73,24 @@ The `projects/` directory is excluded from git by design:
 
 **If you need to share project structure examples**, create sanitized templates in `templates/` instead.
 
-### 5. Memory MCP Data
+### 5. File Access Limitations (WSL2 / Windows Drive)
+
+Agents run inside WSL2 and can technically reach `/mnt/c/` (the entire Windows C drive). The following controls are in place, along with their limitations:
+
+| Layer | Mechanism | Enforced by |
+|---|---|---|
+| Whitelist config | `security.allowed_external_paths` in `config/settings.yaml` | `capture_local.sh` and SKILL.md instructions |
+| Instruction rule | F008 in `instructions/common/forbidden_actions.md` | Agent LLM judgment |
+
+**Known limitation**: The whitelist is enforced in the `capture_local.sh` script and as a rule in agent instructions. A direct `cat` or `ls` command issued to the agent via Bash is blocked by instruction rule F008, but there is **no hard OS-level enforcement**. An adversarial prompt could cause an agent to bypass this rule.
+
+**Recommended mitigations**:
+- Only give commands from trusted sources (yourself)
+- Keep `security.allowed_external_paths` minimal
+- Do not expose agent tmux panes or `inbox_write.sh` to untrusted users or scripts
+- Run fr_agent only on machines you control
+
+### 6. Memory MCP Data
 
 The `memory/` directory contains user-specific persistent memory:
 - Personal preferences

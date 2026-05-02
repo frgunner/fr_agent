@@ -1367,11 +1367,18 @@ language: en   # Samurai Japanese + English translation
 
 ```yaml
 # config/settings.yaml
+security:
+  allowed_external_paths:       # Whitelist: only these paths outside the project can be read
+    - "/mnt/c/Users/YourName/Pictures/fr_agent/"
+
 screenshot:
-  path: "/mnt/c/Users/YourName/Pictures/Screenshots"
+  paths:
+    - "/mnt/c/Users/YourName/Pictures/fr_agent/"
 ```
 
 Tell the King "check the latest screenshot" and it reads your screen captures for visual context. (`Win+Shift+S` on Windows.)
+
+> **Security note**: The `king-screenshot` skill and `capture_local.sh` enforce `security.allowed_external_paths` as a whitelist — paths not listed are rejected automatically. However, if an agent is given a direct Bash instruction (e.g. `cat /mnt/c/...`) it relies on the agent's own judgment (rule F008 in `instructions/common/forbidden_actions.md`) rather than a hard technical block. This system is designed for personal, single-user use; do not expose it to untrusted input sources.
 
 ### ntfy (Phone Notifications)
 
