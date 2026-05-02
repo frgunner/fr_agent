@@ -106,7 +106,7 @@ git merge main                # or cherry-pick で部分取り込み
 | Phase 2: 命名リネーム | ✅ 完了 (82b0bf1 → merged 61ba441) | 全用語を king/marshal/soldier/strategist に統一、`personal/main` へマージ済 |
 | Phase 3: 構成変更（9→6） | ✅ 完了 | エージェント削減（9→6）、tmux T 字 5 ペインレイアウト適用 |
 | Phase 4: Copilot 主体最適化 | ✅ 完了 | Copilot CLI 統合、MCP 接続、ASW Phase 1 設定 |
-| Phase 5: 業務埋め込み | 未着手 | 指示書注入、projects.yaml 設定 |
+| Phase 5: 業務埋め込み | ✅ 完了 | 指示書注入、projects.yaml 設定、screenshot.path 設定、memory/MEMORY.md 初期化 |
 | Phase 6: 検証 | 未着手 | E2E 動作確認、Memory 永続化検証、メタファ残存ゼロチェック |
 
 ### Phase 0 完了の証跡
@@ -120,6 +120,25 @@ $ git branch
 * personal/main
   main
 ```
+
+---
+
+### Phase 5 完了記録（2026-05-02）
+
+**ブランチ**: `feat/phase5-business-setup` → `personal/main` へマージ予定
+
+#### 変更概要
+- `config/settings.yaml`: `screenshot.path` を明示（`/mnt/c/Users/<USER>/Pictures/fr_agent/`）
+- `instructions/common/forbidden_actions.md`: 作業哲学ルール（W001〜W007）を追加
+  - W001: 型アノテーション禁止（依頼時のみ）
+  - W002: コメント禁止（依頼時のみ）
+  - W003: テスト禁止（依頼時のみ）
+  - W004: ドキュメント禁止（依頼時のみ）
+  - W005: 境界以外のエラーハンドリング禁止
+  - W006: リファクタ禁止（依頼時のみ）
+  - W007: スコープ外機能追加禁止
+- `config/projects.yaml`: プロジェクト一覧ファイル新規作成（`.gitignore` に除外例外を追加）
+- `memory/MEMORY.md`: King 用永続記憶ファイル初期化（MEMORY.md.sample ベース、好み・規約・設定を記録）
 
 ---
 

@@ -1,0 +1,27 @@
+# fr_agent プロジェクト一覧
+# ============================================================
+# このファイルはプロジェクトの要約のみを記載します（非機密情報）。
+# 秘密情報（APIキー・認証情報・パスワード等）は projects/<id>.yaml に記載し、
+# そちらは .gitignore によりリポジトリに含まれません。
+#
+# フォーマット:
+#   - id: プロジェクトID（projects/<id>.yaml に対応）
+#     name: プロジェクト名
+#     description: 1行概要
+#     status: active / paused / completed
+#     context: context/<project>.md のパス（任意）
+# ============================================================
+
+projects:
+  - id: fr_agent
+    name: fr_agent 自己改善
+    description: マルチエージェントオーケストレーションシステム本体の改造・運用
+    status: active
+    context: context/fr_agent.md
+
+  # 業務プロジェクトの例（projects/my_project.yaml に詳細を記載）
+  # - id: my_project
+  #   name: My Project
+  #   description: プロジェクトの1行説明
+  #   status: active
+  #   context: context/my_project.md

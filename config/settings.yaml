@@ -68,8 +68,10 @@ agents:
 # ============================================================
 # スクリーンショット設定
 # ============================================================
-# screenshot:
-#   path: /mnt/c/Users/<USER>/Pictures/fr_agent/  # Windows パスに変更
+screenshot:
+  # Windows ユーザー名に合わせてパスを変更してください
+  # 例: /mnt/c/Users/YourName/Pictures/fr_agent/
+  path: /mnt/c/Users/<USER>/Pictures/fr_agent/
 
 # ============================================================
 # 動的モデルルーティング（Bloom Taxonomy）

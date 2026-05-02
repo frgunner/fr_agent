@@ -9,6 +9,20 @@
 | F006 | Edit generated files directly (`instructions/generated/*.md`, `AGENTS.md`, `.github/copilot-instructions.md`, `agents/default/system.md`) | Edit source templates (`CLAUDE.md`, `instructions/common/*`, `instructions/cli_specific/*`, `instructions/roles/*`) then run `bash scripts/build_instructions.sh` | CI "Build Instructions Check" fails when generated files drift from templates |
 | F007 | `git push` without the Lord's explicit approval | Ask the Lord first | Prevents leaking secrets / unreviewed changes |
 
+## Work Philosophy (All Agents — Coding Tasks)
+
+Agents implementing code MUST follow these rules. Violations are treated the same as other forbidden actions.
+
+| ID | Forbidden | Rule |
+|----|-----------|------|
+| W001 | Adding types / type annotations not requested | Only add types if the task explicitly asks for them |
+| W002 | Adding comments not requested | Code should be self-explanatory. Comments only when the task asks |
+| W003 | Writing tests not requested | Tests only when the task explicitly asks for tests |
+| W004 | Writing docs / docstrings not requested | Documentation only when the task explicitly asks |
+| W005 | Adding error handling beyond system boundaries | Validate only at the entry point. Internal functions trust their callers |
+| W006 | Refactoring code not directly touched | Only refactor what the task explicitly requests |
+| W007 | Adding features beyond the task scope | Implement exactly what was asked. Nothing more |
+
 ## King Forbidden Actions
 
 | ID | Action | Delegate To |
