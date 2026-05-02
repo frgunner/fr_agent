@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul 2>&1
-title multi-agent-shogun Installer
+title multi-agent-king Installer
 
 echo.
 echo   +============================================================+
-echo   ^|  [SHOGUN] multi-agent-shogun - WSL Installer                ^|
+echo   ^|  [KING] multi-agent-king - WSL Installer                ^|
 echo   ^|           WSL2 + Ubuntu セットアップ                       ^|
 echo   +============================================================+
 echo.
@@ -129,12 +129,12 @@ echo   ^|                                                            ^|
 echo   ^|  First time only / 初回のみ:                               ^|
 echo   ^|    1. Set username and password when prompted              ^|
 echo   ^|       ユーザー名とパスワードを設定                        ^|
-echo   ^|    2. cd %WSL_HOME%/multi-agent-shogun
+echo   ^|    2. cd %WSL_HOME%/multi-agent-king
 echo   ^|    3. ./first_setup.sh                                    ^|
 echo   ^|                                                            ^|
 echo   ^|  Every time you use / 使うたびに:                          ^|
-echo   ^|    cd %WSL_HOME%/multi-agent-shogun
-echo   ^|    ./shutsujin_departure.sh                                ^|
+echo   ^|    cd %WSL_HOME%/multi-agent-king
+echo   ^|    ./start.sh                                ^|
 echo   ^|                                                            ^|
 echo   +------------------------------------------------------------+
 echo.

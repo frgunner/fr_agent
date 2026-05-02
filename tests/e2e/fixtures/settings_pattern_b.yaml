@@ -7,12 +7,12 @@ display_mode: silent
 cli:
   default: claude
   agents:
-    karo:
+    marshal:
       type: claude
       model: sonnet
-    ashigaru1:
+    soldier1:
       type: codex
-    ashigaru2:
+    soldier2:
       type: claude
       model: sonnet
   validation:

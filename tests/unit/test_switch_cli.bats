@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # test_switch_cli.bats — switch_cli.sh ユニットテスト
-# shogun-model-switch Skill テスト
+# king-model-switch Skill テスト
 
 # --- セットアップ ---
 
@@ -13,26 +13,26 @@ setup() {
 cli:
   default: claude
   agents:
-    karo:
+    marshal:
       type: claude
       model: claude-sonnet-4-6
       thinking: true
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-sonnet-4-6
       thinking: true
-    ashigaru2:
+    soldier2:
       type: claude
       model: claude-sonnet-4-6
       thinking: false
-    ashigaru3:
+    soldier3:
       type: codex
       model: gpt-5.3-codex-spark
-    ashigaru5:
+    soldier5:
       type: claude
       model: claude-opus-4-6
       thinking: true
-    gunshi:
+    strategist:
       type: claude
       model: claude-opus-4-6
       thinking: true
@@ -59,65 +59,65 @@ load_resolve_pane() {
         local agent_id="$1"
         local pane_base="${MOCK_PANE_BASE:-0}"
         case "$agent_id" in
-            karo)       echo "multiagent:agents.$((pane_base + 0))" ;;
-            ashigaru1)  echo "multiagent:agents.$((pane_base + 1))" ;;
-            ashigaru2)  echo "multiagent:agents.$((pane_base + 2))" ;;
-            ashigaru3)  echo "multiagent:agents.$((pane_base + 3))" ;;
-            ashigaru4)  echo "multiagent:agents.$((pane_base + 4))" ;;
-            ashigaru5)  echo "multiagent:agents.$((pane_base + 5))" ;;
-            ashigaru6)  echo "multiagent:agents.$((pane_base + 6))" ;;
-            ashigaru7)  echo "multiagent:agents.$((pane_base + 7))" ;;
-            gunshi)     echo "multiagent:agents.$((pane_base + 8))" ;;
+            marshal)       echo "agents:agents.$((pane_base + 0))" ;;
+            soldier1)  echo "agents:agents.$((pane_base + 1))" ;;
+            soldier2)  echo "agents:agents.$((pane_base + 2))" ;;
+            soldier3)  echo "agents:agents.$((pane_base + 3))" ;;
+            soldier4)  echo "agents:agents.$((pane_base + 4))" ;;
+            soldier5)  echo "agents:agents.$((pane_base + 5))" ;;
+            soldier6)  echo "agents:agents.$((pane_base + 6))" ;;
+            soldier7)  echo "agents:agents.$((pane_base + 7))" ;;
+            strategist)     echo "agents:agents.$((pane_base + 8))" ;;
             *)          return 1 ;;
         esac
     }
     '
 }
 
-@test "resolve_pane: karo → multiagent:agents.0" {
+@test "resolve_pane: marshal → agents:agents.0" {
     load_resolve_pane
     MOCK_PANE_BASE=0
-    result=$(resolve_pane "karo")
-    [ "$result" = "multiagent:agents.0" ]
+    result=$(resolve_pane "marshal")
+    [ "$result" = "agents:agents.0" ]
 }
 
-@test "resolve_pane: ashigaru1 → multiagent:agents.1" {
+@test "resolve_pane: soldier1 → agents:agents.1" {
     load_resolve_pane
     MOCK_PANE_BASE=0
-    result=$(resolve_pane "ashigaru1")
-    [ "$result" = "multiagent:agents.1" ]
+    result=$(resolve_pane "soldier1")
+    [ "$result" = "agents:agents.1" ]
 }
 
-@test "resolve_pane: ashigaru7 → multiagent:agents.7" {
+@test "resolve_pane: soldier7 → agents:agents.7" {
     load_resolve_pane
     MOCK_PANE_BASE=0
-    result=$(resolve_pane "ashigaru7")
-    [ "$result" = "multiagent:agents.7" ]
+    result=$(resolve_pane "soldier7")
+    [ "$result" = "agents:agents.7" ]
 }
 
-@test "resolve_pane: gunshi → multiagent:agents.8" {
+@test "resolve_pane: strategist → agents:agents.8" {
     load_resolve_pane
     MOCK_PANE_BASE=0
-    result=$(resolve_pane "gunshi")
-    [ "$result" = "multiagent:agents.8" ]
+    result=$(resolve_pane "strategist")
+    [ "$result" = "agents:agents.8" ]
 }
 
 @test "resolve_pane: unknown agent → return 1" {
     load_resolve_pane
     MOCK_PANE_BASE=0
-    run resolve_pane "shogun"
+    run resolve_pane "king"
     [ "$status" -eq 1 ]
 }
 
 @test "resolve_pane: pane_base=2 → offset applied" {
     load_resolve_pane
     MOCK_PANE_BASE=2
-    result=$(resolve_pane "karo")
-    [ "$result" = "multiagent:agents.2" ]
-    result=$(resolve_pane "ashigaru3")
-    [ "$result" = "multiagent:agents.5" ]
-    result=$(resolve_pane "gunshi")
-    [ "$result" = "multiagent:agents.10" ]
+    result=$(resolve_pane "marshal")
+    [ "$result" = "agents:agents.2" ]
+    result=$(resolve_pane "soldier3")
+    [ "$result" = "agents:agents.5" ]
+    result=$(resolve_pane "strategist")
+    [ "$result" = "agents:agents.10" ]
 }
 
 # =============================================================================
@@ -136,8 +136,8 @@ path = "${TEST_TMP}/settings_update.yaml"
 with open(path, 'r') as f:
     data = yaml.safe_load(f) or {}
 
-data['cli']['agents']['ashigaru1']['type'] = 'codex'
-data['cli']['agents']['ashigaru1']['model'] = 'gpt-5.3-codex-spark'
+data['cli']['agents']['soldier1']['type'] = 'codex'
+data['cli']['agents']['soldier1']['model'] = 'gpt-5.3-codex-spark'
 
 with open(path, 'w') as f:
     yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
@@ -147,10 +147,10 @@ PYEOF
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_update.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
 
-    result=$(get_cli_type "ashigaru1")
+    result=$(get_cli_type "soldier1")
     [ "$result" = "codex" ]
 
-    result=$(get_agent_model "ashigaru1")
+    result=$(get_agent_model "soldier1")
     [ "$result" = "gpt-5.3-codex-spark" ]
 }
 
@@ -164,7 +164,7 @@ path = "${TEST_TMP}/settings_update2.yaml"
 with open(path, 'r') as f:
     data = yaml.safe_load(f) or {}
 
-data['cli']['agents']['ashigaru1']['model'] = 'claude-opus-4-6'
+data['cli']['agents']['soldier1']['model'] = 'claude-opus-4-6'
 
 with open(path, 'w') as f:
     yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
@@ -173,7 +173,7 @@ PYEOF
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_update2.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
 
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [[ "$result" == *"claude-opus-4-6"* ]]
     [[ "$result" == *"--dangerously-skip-permissions"* ]]
 }
@@ -188,7 +188,7 @@ path = "${TEST_TMP}/settings_update3.yaml"
 with open(path, 'r') as f:
     data = yaml.safe_load(f) or {}
 
-data['cli']['agents']['ashigaru1']['thinking'] = False
+data['cli']['agents']['soldier1']['thinking'] = False
 
 with open(path, 'w') as f:
     yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
@@ -197,7 +197,7 @@ PYEOF
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_update3.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
 
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [[ "$result" == MAX_THINKING_TOKENS=0* ]]
 }
 
@@ -224,7 +224,7 @@ PYEOF
 }
 
 @test "switch_cli.sh 不正type → エラー" {
-    run bash "${PROJECT_ROOT}/scripts/switch_cli.sh" ashigaru1 --type invalid_cli
+    run bash "${PROJECT_ROOT}/scripts/switch_cli.sh" soldier1 --type invalid_cli
     [ "$status" -ne 0 ]
 }
 
@@ -234,7 +234,7 @@ PYEOF
 
 @test "display_name: 切替前後で表示名が正しく変わる" {
     # 元: Sonnet+T
-    result=$(get_model_display_name "ashigaru1")
+    result=$(get_model_display_name "soldier1")
     [ "$result" = "Sonnet+T" ]
 
     # settings更新をシミュレート: Opus+T に
@@ -242,7 +242,7 @@ PYEOF
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-opus-4-6
       thinking: true
@@ -250,13 +250,13 @@ YAML
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_switched.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
 
-    result=$(get_model_display_name "ashigaru1")
+    result=$(get_model_display_name "soldier1")
     [ "$result" = "Opus+T" ]
 }
 
 @test "display_name: Codex → Claude切替で表示名更新" {
-    # ashigaru3はCodex Spark
-    result=$(get_model_display_name "ashigaru3")
+    # soldier3はCodex Spark
+    result=$(get_model_display_name "soldier3")
     [ "$result" = "Spark" ]
 
     # Claude Sonnet+T に切替
@@ -264,7 +264,7 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru3:
+    soldier3:
       type: claude
       model: claude-sonnet-4-6
       thinking: true
@@ -272,16 +272,16 @@ YAML
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_codex_to_claude.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
 
-    result=$(get_model_display_name "ashigaru3")
+    result=$(get_model_display_name "soldier3")
     [ "$result" = "Sonnet+T" ]
 }
 
 @test "display_name: thinking:false で +T が消える" {
-    # ashigaru2は thinking:false
-    result=$(get_model_display_name "ashigaru2")
+    # soldier2は thinking:false
+    result=$(get_model_display_name "soldier2")
     [ "$result" = "Sonnet" ]
 
-    # ashigaru5は thinking:true
-    result=$(get_model_display_name "ashigaru5")
+    # soldier5は thinking:true
+    result=$(get_model_display_name "soldier5")
     [ "$result" = "Opus+T" ]
 }

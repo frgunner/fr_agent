@@ -36,10 +36,10 @@
 #   T-CODEX-010: unresolved CLI type falls back to codex-safe path
 #   T-CODEX-011: clear_command処理でauto-recovery task_assignedを自動投入
 #   T-CODEX-012: auto-recovery task_assignedは重複投入しない
-#   T-SHOGUN-001: session_has_client — returns 0 when client attached
-#   T-SHOGUN-002: session_has_client — returns 1 when no client
-#   T-SHOGUN-003: send_wakeup — shogun + active + attached → send-keys (post PR#75)
-#   T-SHOGUN-004: send_wakeup — shogun + active + detached → send-keys fallthrough
+#   T-KING-001: session_has_client — returns 0 when client attached
+#   T-KING-002: session_has_client — returns 1 when no client
+#   T-KING-003: send_wakeup — king + active + attached → send-keys (post PR#75)
+#   T-KING-004: send_wakeup — king + active + detached → send-keys fallthrough
 #   T-BUSY-005: agent_is_busy — returns busy during /clear cooldown (LAST_CLEAR_TS)
 #   T-BUSY-006: agent_is_busy — returns idle after /clear cooldown expires
 #   T-BUSY-007: agent_is_busy — /clear cooldown overrides idle pane
@@ -50,9 +50,9 @@
 #   T-SHOOK-001: Claude Code throttle uses 60s cooldown (stop-hook-supplementary)
 #   T-SHOOK-002: Claude Code count change bypasses throttle (stop-hook-supplementary)
 #   T-SHOOK-003: Non-Claude CLIs still bypass throttle on count change
-#   T-CRESET-001: send_context_reset — suppresses /clear for karo
-#   T-CRESET-002: send_context_reset — suppresses /clear for gunshi
-#   T-CRESET-003: send_context_reset — sends /clear for ashigaru
+#   T-CRESET-001: send_context_reset — suppresses /clear for marshal
+#   T-CRESET-002: send_context_reset — suppresses /clear for strategist
+#   T-CRESET-003: send_context_reset — sends /clear for soldier
 #   T-COPILOT-001: send_cli_command — copilot /clear → Ctrl-C + restart
 #   T-COPILOT-002: send_cli_command — copilot /model → skip
 
@@ -148,7 +148,7 @@ HARNESS
 
     # Default: create idle flag so agent_is_busy() returns idle (1) for claude CLI
     # Tests requiring busy state must rm this file before their run bash -c block
-    touch "$TEST_TMPDIR/shogun_idle_test_agent"
+    touch "$TEST_TMPDIR/king_idle_test_agent"
 }
 
 teardown() {
@@ -401,7 +401,7 @@ MOCK
 # --- T-BUSY-001: agent_is_busy detects "Working" ---
 
 @test "T-BUSY-001: agent_is_busy returns 0 (busy) when no idle flag — claude CLI" {
-    rm -f "$TEST_TMPDIR/shogun_idle_test_agent"
+    rm -f "$TEST_TMPDIR/king_idle_test_agent"
     run bash -c '
         source "'"$TEST_HARNESS"'"
         LAST_CLEAR_TS=0
@@ -425,7 +425,7 @@ MOCK
 # --- T-BUSY-003: send_wakeup skips when agent is busy ---
 
 @test "T-BUSY-003: send_wakeup skips nudge when agent is busy" {
-    rm -f "$TEST_TMPDIR/shogun_idle_test_agent"
+    rm -f "$TEST_TMPDIR/king_idle_test_agent"
     run bash -c '
         source "'"$TEST_HARNESS"'"
         send_wakeup 3
@@ -440,7 +440,7 @@ MOCK
 # --- T-BUSY-004: send_wakeup_with_escape skips when agent is busy ---
 
 @test "T-BUSY-004: send_wakeup_with_escape skips when agent is busy" {
-    rm -f "$TEST_TMPDIR/shogun_idle_test_agent"
+    rm -f "$TEST_TMPDIR/king_idle_test_agent"
     run bash -c '
         source "'"$TEST_HARNESS"'"
         send_wakeup_with_escape 2
@@ -512,7 +512,7 @@ MOCK
 # --- T-CODEX-004: C-u NOT sent when agent is busy ---
 
 @test "T-CODEX-004: C-u cleanup NOT sent when agent is busy" {
-    rm -f "$TEST_TMPDIR/shogun_idle_test_agent"
+    rm -f "$TEST_TMPDIR/king_idle_test_agent"
     run bash -c '
         source "'"$TEST_HARNESS"'"
         FIRST_UNREAD_SEEN=12345
@@ -639,7 +639,7 @@ MOCK
         cat > "$INBOX" << "YAML"
 messages:
   - id: msg_clear
-    from: karo
+    from: marshal
     timestamp: "2026-02-10T14:00:00+09:00"
     type: clear_command
     content: redo
@@ -812,9 +812,9 @@ YAML
     echo "$output" | grep -q "not supported on copilot"
 }
 
-# --- T-SHOGUN-001: session_has_client — client attached ---
+# --- T-KING-001: session_has_client — client attached ---
 
-@test "T-SHOGUN-001: session_has_client returns 0 when client attached" {
+@test "T-KING-001: session_has_client returns 0 when client attached" {
     run bash -c '
         MOCK_LIST_CLIENTS="/dev/pts/1: mock_session [200x50 xterm-256color]"
         source "'"$TEST_HARNESS"'"
@@ -823,9 +823,9 @@ YAML
     [ "$status" -eq 0 ]
 }
 
-# --- T-SHOGUN-002: session_has_client — no client ---
+# --- T-KING-002: session_has_client — no client ---
 
-@test "T-SHOGUN-002: session_has_client returns 1 when no client" {
+@test "T-KING-002: session_has_client returns 1 when no client" {
     run bash -c '
         MOCK_LIST_CLIENTS=""
         source "'"$TEST_HARNESS"'"
@@ -834,30 +834,30 @@ YAML
     [ "$status" -ne 0 ]
 }
 
-# --- T-SHOGUN-003: shogun + active pane + client attached → send-keys (post PR#75) ---
+# --- T-KING-003: king + active pane + client attached → send-keys (post PR#75) ---
 
-@test "T-SHOGUN-003: send_wakeup shogun + active + attached uses send-keys" {
+@test "T-KING-003: send_wakeup king + active + attached uses send-keys" {
     run bash -c '
         MOCK_PANE_ACTIVE="1"
         MOCK_LIST_CLIENTS="/dev/pts/1: mock_session [200x50 xterm-256color]"
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="shogun"
+        AGENT_ID="king"
         send_wakeup 2
     '
     [ "$status" -eq 0 ]
 
-    # Post PR#75: shogun uses send-keys like other agents (display-message path removed)
+    # Post PR#75: king uses send-keys like other agents (display-message path removed)
     grep -q "send-keys.*inbox2" "$MOCK_LOG"
 }
 
-# --- T-SHOGUN-004: shogun + active pane + no client → send-keys fallthrough ---
+# --- T-KING-004: king + active pane + no client → send-keys fallthrough ---
 
-@test "T-SHOGUN-004: send_wakeup shogun + active + detached falls through to send-keys" {
+@test "T-KING-004: send_wakeup king + active + detached falls through to send-keys" {
     run bash -c '
         MOCK_PANE_ACTIVE="1"
         MOCK_LIST_CLIENTS=""
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="shogun"
+        AGENT_ID="king"
         send_wakeup 2
     '
     [ "$status" -eq 0 ]
@@ -1056,12 +1056,12 @@ YAML
     echo "$output" | grep -q "rc1=1 rc2=1"  # Both pass through (count changed)
 }
 
-# --- T-CRESET-001: send_context_reset suppresses /clear for karo ---
+# --- T-CRESET-001: send_context_reset suppresses /clear for marshal ---
 
-@test "T-CRESET-001: send_context_reset suppresses /clear for karo" {
+@test "T-CRESET-001: send_context_reset suppresses /clear for marshal" {
     run bash -c '
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="karo"
+        AGENT_ID="marshal"
         send_context_reset
     '
     [ "$status" -eq 0 ]
@@ -1070,15 +1070,15 @@ YAML
     ! grep -q "send-keys" "$MOCK_LOG"
 
     # SKIP message in stderr
-    echo "$output" | grep -q "SKIP.*karo"
+    echo "$output" | grep -q "SKIP.*marshal"
 }
 
-# --- T-CRESET-002: send_context_reset suppresses /clear for gunshi ---
+# --- T-CRESET-002: send_context_reset suppresses /clear for strategist ---
 
-@test "T-CRESET-002: send_context_reset suppresses /clear for gunshi" {
+@test "T-CRESET-002: send_context_reset suppresses /clear for strategist" {
     run bash -c '
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="gunshi"
+        AGENT_ID="strategist"
         send_context_reset
     '
     [ "$status" -eq 0 ]
@@ -1087,15 +1087,15 @@ YAML
     ! grep -q "send-keys" "$MOCK_LOG"
 
     # SKIP message in stderr
-    echo "$output" | grep -q "SKIP.*gunshi"
+    echo "$output" | grep -q "SKIP.*strategist"
 }
 
-# --- T-CRESET-003: send_context_reset sends /clear for ashigaru ---
+# --- T-CRESET-003: send_context_reset sends /clear for soldier ---
 
-@test "T-CRESET-003: send_context_reset sends /clear for ashigaru" {
+@test "T-CRESET-003: send_context_reset sends /clear for soldier" {
     run bash -c '
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="ashigaru3"
+        AGENT_ID="soldier3"
         CLI_TYPE="claude"
         send_context_reset
     '

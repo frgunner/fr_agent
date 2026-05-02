@@ -60,26 +60,26 @@ Don't save: temporary task details (use YAML), file contents (just read them), i
 
 ## Model Switching
 
-Ashigaru models are set in `config/settings.yaml` and applied at startup.
-Runtime switching is available but rarely needed (Gunshi handles L4+ tasks instead):
+Soldier models are set in `config/settings.yaml` and applied at startup.
+Runtime switching is available but rarely needed (Strategist handles L4+ tasks instead):
 
 ```bash
 # Manual override only — not for Bloom-based auto-switching
-bash scripts/inbox_write.sh ashigaru{N} "/model <new_model>" model_switch karo
-tmux set-option -p -t multiagent:0.{N} @model_name '<DisplayName>'
+bash scripts/inbox_write.sh soldier{N} "/model <new_model>" model_switch marshal
+tmux set-option -p -t agents:0.{N} @model_name '<DisplayName>'
 ```
 
-For Ashigaru: You don't switch models yourself. Karo manages this.
+For Soldier: You don't switch models yourself. Marshal manages this.
 
 ## /clear Protocol
 
-For Karo only: Send `/clear` to ashigaru for context reset:
+For Marshal only: Send `/clear` to soldier for context reset:
 
 ```bash
-bash scripts/inbox_write.sh ashigaru{N} "タスクYAMLを読んで作業開始せよ。" clear_command karo
+bash scripts/inbox_write.sh soldier{N} "タスクYAMLを読んで作業開始せよ。" clear_command marshal
 ```
 
-For Ashigaru: After `/clear`, follow CLAUDE.md /clear recovery procedure. Do NOT read instructions/ashigaru.md for the first task (cost saving).
+For Soldier: After `/clear`, follow CLAUDE.md /clear recovery procedure. Do NOT read instructions/soldier.md for the first task (cost saving).
 
 ## Compaction Recovery
 
@@ -87,6 +87,6 @@ All agents: Follow the Session Start / Recovery procedure in CLAUDE.md. Key step
 
 1. Identify self: `tmux display-message -t "$TMUX_PANE" -p '#{@agent_id}'`
 2. `mcp__memory__read_graph` — restore rules, preferences, lessons
-3. Read your instructions file (shogun→instructions/shogun.md, karo→instructions/karo.md, ashigaru→instructions/ashigaru.md)
+3. Read your instructions file (king→instructions/king.md, marshal→instructions/marshal.md, soldier→instructions/soldier.md)
 4. Rebuild state from primary YAML data (queue/, tasks/, reports/)
 5. Review forbidden actions, then start work

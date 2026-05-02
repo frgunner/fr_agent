@@ -7,16 +7,16 @@
 #
 # Examples:
 #   # settings.yaml の現在値で再起動（CLI種別/モデル変更なし）
-#   bash scripts/switch_cli.sh ashigaru3
+#   bash scripts/switch_cli.sh soldier3
 #
 #   # Codex Spark → Claude Sonnet に切替
-#   bash scripts/switch_cli.sh ashigaru3 --type claude --model claude-sonnet-4-6
+#   bash scripts/switch_cli.sh soldier3 --type claude --model claude-sonnet-4-6
 #
 #   # 同一CLI内でモデルだけ変更（Sonnet → Opus）
-#   bash scripts/switch_cli.sh ashigaru3 --model claude-opus-4-6
+#   bash scripts/switch_cli.sh soldier3 --model claude-opus-4-6
 #
-#   # 全足軽を一括切替
-#   for i in $(seq 1 7); do bash scripts/switch_cli.sh ashigaru$i --type claude --model claude-sonnet-4-6; done
+#   # 全Soldierを一括切替
+#   for i in $(seq 1 7); do bash scripts/switch_cli.sh soldier$i --type claude --model claude-sonnet-4-6; done
 #
 # Flow:
 #   1. (Optional) settings.yaml を更新
@@ -48,7 +48,7 @@ log() {
 usage() {
     echo "Usage: $0 <agent_id> [--type <cli_type>] [--model <model_name>]"
     echo ""
-    echo "  agent_id   karo, ashigaru1-7, gunshi"
+    echo "  agent_id   marshal, soldier1-7, strategist"
     echo "  --type     claude | codex | copilot | kimi"
     echo "  --model    claude-sonnet-4-6 | claude-opus-4-6 | gpt-5.3-codex | etc."
     echo ""
@@ -64,13 +64,13 @@ resolve_pane() {
 
     # Phase 1: @agent_id メタデータから動的検索
     local pane_count
-    pane_count=$(tmux list-panes -t "multiagent:agents" 2>/dev/null | wc -l)
+    pane_count=$(tmux list-panes -t "agents:agents" 2>/dev/null | wc -l)
     if [[ "$pane_count" -gt 0 ]]; then
         for i in $(seq 0 $((pane_count - 1))); do
             local aid
-            aid=$(tmux display-message -t "multiagent:agents.$i" -p '#{@agent_id}' 2>/dev/null)
+            aid=$(tmux display-message -t "agents:agents.$i" -p '#{@agent_id}' 2>/dev/null)
             if [[ "$aid" == "$agent_id" ]]; then
-                echo "multiagent:agents.$i"
+                echo "agents:agents.$i"
                 return 0
             fi
         done
@@ -79,18 +79,18 @@ resolve_pane() {
 
     # Phase 2: フォールバック（従来の固定マッピング）
     local pane_base
-    pane_base=$(tmux show-options -t multiagent -v @pane_base 2>/dev/null || echo "0")
+    pane_base=$(tmux show-options -t agents -v @pane_base 2>/dev/null || echo "0")
 
     case "$agent_id" in
-        karo)       echo "multiagent:agents.$((pane_base + 0))" ;;
-        ashigaru1)  echo "multiagent:agents.$((pane_base + 1))" ;;
-        ashigaru2)  echo "multiagent:agents.$((pane_base + 2))" ;;
-        ashigaru3)  echo "multiagent:agents.$((pane_base + 3))" ;;
-        ashigaru4)  echo "multiagent:agents.$((pane_base + 4))" ;;
-        ashigaru5)  echo "multiagent:agents.$((pane_base + 5))" ;;
-        ashigaru6)  echo "multiagent:agents.$((pane_base + 6))" ;;
-        ashigaru7)  echo "multiagent:agents.$((pane_base + 7))" ;;
-        gunshi)     echo "multiagent:agents.$((pane_base + 8))" ;;
+        marshal)       echo "agents:agents.$((pane_base + 0))" ;;
+        soldier1)  echo "agents:agents.$((pane_base + 1))" ;;
+        soldier2)  echo "agents:agents.$((pane_base + 2))" ;;
+        soldier3)  echo "agents:agents.$((pane_base + 3))" ;;
+        soldier4)  echo "agents:agents.$((pane_base + 4))" ;;
+        soldier5)  echo "agents:agents.$((pane_base + 5))" ;;
+        soldier6)  echo "agents:agents.$((pane_base + 6))" ;;
+        soldier7)  echo "agents:agents.$((pane_base + 7))" ;;
+        strategist)     echo "agents:agents.$((pane_base + 8))" ;;
         *)
             log "ERROR: Unknown agent_id: $agent_id"
             return 1
@@ -260,7 +260,7 @@ wait_for_shell_prompt() {
         last_lines=$(tmux capture-pane -t "$pane" -p 2>/dev/null | grep -v '^$' | tail -3)
 
         # シェルプロンプトの検出パターン
-        # PS1にはカスタムプロンプト（shutsujin由来）や標準的な$/%が含まれる
+        # PS1にはカスタムプロンプト（start.sh由来）や標準的な$/%が含まれる
         if echo "$last_lines" | grep -qE '[\$%#❯►] *$'; then
             log "Shell prompt detected after ${waited}s"
             return 0
