@@ -38,8 +38,60 @@ else
     fi
 fi
 
+# --- プロジェクトルート取得 ---
+PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || realpath ~/fr_agent 2>/dev/null || echo "")
+
+# --- allowed_external_paths ホワイトリスト読み込み ---
+ALLOWED_PATHS=()
+if [[ -n "$SETTINGS_FILE" && -f "$SETTINGS_FILE" ]]; then
+    in_allowed=false
+    while IFS= read -r line; do
+        if [[ "$line" =~ ^[[:space:]]*allowed_external_paths: ]]; then
+            in_allowed=true
+            continue
+        fi
+        if $in_allowed; then
+            if [[ "$line" =~ ^[[:space:]]*-[[:space:]]*\"(.+)\" ]]; then
+                ALLOWED_PATHS+=("${BASH_REMATCH[1]}")
+            elif [[ "$line" =~ ^[[:space:]]*-[[:space:]]*(.+) ]]; then
+                ALLOWED_PATHS+=("${BASH_REMATCH[1]}")
+            elif [[ "$line" =~ ^[^[:space:]] ]]; then
+                break  # 別のトップキーが来たら終了
+            fi
+        fi
+    done < "$SETTINGS_FILE"
+fi
+
+# --- パスホワイトリスト検証関数 ---
+# 引数: チェックするパス
+# プロジェクト内パス → 常に許可
+# それ以外 → allowed_external_paths に含まれるもののみ許可
+validate_path() {
+    local target
+    target=$(realpath -m "$1" 2>/dev/null || echo "$1")
+
+    # プロジェクト内は常に許可
+    if [[ -n "$PROJECT_ROOT" && "$target" == "$PROJECT_ROOT"* ]]; then
+        return 0
+    fi
+
+    # ホワイトリストと前方一致チェック
+    for allowed in "${ALLOWED_PATHS[@]}"; do
+        local allowed_real
+        allowed_real=$(realpath -m "$allowed" 2>/dev/null || echo "$allowed")
+        if [[ "$target" == "$allowed_real"* ]]; then
+            return 0
+        fi
+    done
+
+    echo "ERROR: アクセス拒否 — パスがホワイトリストに含まれていません: $target" >&2
+    echo "  許可するには config/settings.yaml の security.allowed_external_paths に追加してください。" >&2
+    exit 1
+}
+
 # --- 単一パス指定の場合 ---
 if [[ -n "$SCREENSHOT_PATH" ]]; then
+    validate_path "$SCREENSHOT_PATH"
     if [[ ! -d "$SCREENSHOT_PATH" ]]; then
         echo "ERROR: スクショフォルダが見つかりません: $SCREENSHOT_PATH" >&2
         exit 1
@@ -94,6 +146,7 @@ trap 'rm -f "$TMPFILE"' EXIT
 
 found_any=false
 for dir in "${PATHS[@]}"; do
+    validate_path "$dir"
     if [[ -d "$dir" ]]; then
         find "$dir" -maxdepth 1 \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) -printf '%T@ %p\n' 2>/dev/null >> "$TMPFILE"
         found_any=true

@@ -48,16 +48,22 @@ allowed-tools: Bash, Read
 スクショフォルダのパスは `config/settings.yaml` で管理（優先順の配列）:
 
 ```yaml
+security:
+  allowed_external_paths:        # ホワイトリスト（プロジェクト外の許可パス）
+    - "/mnt/c/Users/<USER>/Pictures/fr_agent/"
+
 screenshot:
   paths:
-    - "/path/to/your/Screenshots/"      # OS のスクショ保存先
-    - "queue/screenshots/"               # モバイルアプリ等からの受信先
-  capture_dir: "images/"                 # Webキャプチャの保存先
-  trim_dir: "images/trimmed/"            # トリミング後の保存先
+    - "/path/to/your/Screenshots/"   # OS のスクショ保存先
+    - "queue/screenshots/"            # モバイルアプリ等からの受信先
+  capture_dir: "images/"             # Webキャプチャの保存先
+  trim_dir: "images/trimmed/"        # トリミング後の保存先
 ```
 
-`paths` 配列を上から順に探索し、ディレクトリが存在＋画像ファイルがあるものを使う。
-全パスが存在しない場合はエラーを返す。
+**セキュリティルール**: プロジェクトディレクトリ外のパスにアクセスする前に、  
+必ず `security.allowed_external_paths` に含まれているか確認すること。  
+含まれていなければアクセスを拒否し、ユーザーにホワイトリスト追加を求める。  
+`capture_local.sh` はこの検証を自動実行する。Bash で直接 `ls` / `cat` する場合も同様に確認すること。
 
 ## Instructions
 
