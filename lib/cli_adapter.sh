@@ -286,6 +286,15 @@ get_agent_model() {
         return 0
     fi
 
+    # cli.default_model を確認
+    local default_model
+    default_model=$(_cli_adapter_read_yaml "cli.default_model" "")
+
+    if [[ -n "$default_model" ]]; then
+        echo "$default_model"
+        return 0
+    fi
+
     # デフォルトロジック（CLI種別に応じた初期値）
     local cli_type
     cli_type=$(get_cli_type "$agent_id")
