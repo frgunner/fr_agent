@@ -1,0 +1,79 @@
+# fr_agent 設定ファイル
+# ============================================================
+# エージェント設定・CLI設定・システム設定を一元管理
+# ============================================================
+
+# 言語設定（ja / en）
+language: ja
+
+# デフォルトシェル
+shell: bash
+
+# ASW Phase（Autonomous Session Watch）
+# Phase 1: 通常 nudge のみ（send-keys）— Copilot / stop hook 非対応環境
+# Phase 2: Stop hook 統合（normal nudge 無効化）
+# Phase 3: FINAL_ESCALATION_ONLY（send-keys は最終手段のみ）
+asw_phase: 1
+
+# ============================================================
+# CLI 設定
+# ============================================================
+cli:
+  # デフォルト CLI（全エージェントのフォールバック）
+  default: copilot
+
+  # エージェント別 CLI 設定
+  agents:
+    king:
+      type: copilot
+      # model: claude-sonnet-4-6  # Copilot 経由でモデル指定する場合
+    marshal:
+      type: copilot
+    soldier1:
+      type: copilot
+    soldier2:
+      type: copilot
+    soldier3:
+      type: copilot
+    strategist:
+      type: copilot
+      # thinking: true  # Extended Thinking — 参謀のみ有効化する場合
+
+# ============================================================
+# エージェント設定
+# ============================================================
+agents:
+  # king セッション（1 ペイン）
+  king:
+    session: king
+
+  # agents セッション（5 ペイン T字）
+  # pane 0: marshal, pane 1-3: soldier1-3, pane 4: strategist
+  marshal:
+    session: agents
+    pane: 0
+  soldier1:
+    session: agents
+    pane: 1
+  soldier2:
+    session: agents
+    pane: 2
+  soldier3:
+    session: agents
+    pane: 3
+  strategist:
+    session: agents
+    pane: 4
+
+# ============================================================
+# スクリーンショット設定
+# ============================================================
+screenshot:
+  # Windows ユーザー名に合わせてパスを変更してください
+  # 例: /mnt/c/Users/YourName/Pictures/fr_agent/
+  path: /mnt/c/Users/<USER>/Pictures/fr_agent/
+
+# ============================================================
+# 動的モデルルーティング（Bloom Taxonomy）
+# ============================================================
+# bloom_routing: auto  # auto / off

@@ -159,7 +159,11 @@ build_cli_command() {
             echo "$cmd"
             ;;
         copilot)
-            echo "copilot --yolo"
+            local cmd="copilot --yolo"
+            if [[ -n "$model" ]]; then
+                cmd="$cmd --model $model"
+            fi
+            echo "$cmd"
             ;;
         kimi)
             local cmd="kimi --yolo"
@@ -194,8 +198,8 @@ get_instruction_file() {
 
     case "$cli_type" in
         claude)  echo "instructions/${role}.md" ;;
-        codex)   echo "instructions/codex-${role}.md" ;;
-        copilot) echo ".github/copilot-instructions-${role}.md" ;;
+        codex)   echo "instructions/generated/codex-${role}.md" ;;
+        copilot) echo "instructions/generated/copilot-${role}.md" ;;
         kimi)    echo "instructions/generated/kimi-${role}.md" ;;
         *)       echo "instructions/${role}.md" ;;
     esac
@@ -221,7 +225,11 @@ validate_cli_availability() {
             ;;
         copilot)
             command -v copilot &>/dev/null || {
-                echo "[ERROR] GitHub Copilot CLI not found. Install with: brew install copilot-cli" >&2
+                echo "[ERROR] GitHub Copilot CLI not found." >&2
+                echo "  Ubuntu/WSL2: curl -fsSL https://aka.ms/install-copilot-cli | bash" >&2
+                echo "  macOS:       brew install copilot-cli" >&2
+                echo "  npm:         npm install -g @github/copilot" >&2
+                echo "  認証後に: copilot auth login" >&2
                 return 1
             }
             ;;
@@ -339,15 +347,15 @@ get_model_display_name() {
 # get_startup_prompt(agent_id)
 # CLIが初回起動時に自動実行すべき初期プロンプトを返す
 # Codex CLI: [PROMPT]引数として渡す（サジェストUI停止問題の根本対策）
-# Claude Code: 空（CLAUDE.md自動読込でSession Start手順が起動）
-# Copilot/Kimi: 空（今後対応）
+# Copilot CLI: nudge 後に送信（copilot-instructions.md 自動読込後の復帰起点）
+# Claude Code: 空（CLAUDE.md 自動読込でSession Start手順が起動）
 get_startup_prompt() {
     local agent_id="$1"
     local cli_type
     cli_type=$(get_cli_type "$agent_id")
 
     case "$cli_type" in
-        codex)
+        codex|copilot)
             echo "Session Start — do ALL of this in one turn, do NOT stop early: 1) tmux display-message -t \"\$TMUX_PANE\" -p '#{@agent_id}' to identify yourself. 2) Read queue/tasks/${agent_id}.yaml. 3) Read queue/inbox/${agent_id}.yaml, mark read:true. 4) Read files listed in context_files. 5) Execute the assigned task to completion — edit files, run commands, write reports. Keep working until the task is done."
             ;;
         *)

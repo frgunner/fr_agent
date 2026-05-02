@@ -138,10 +138,11 @@ STARTUP_PROMPT_SENT=${STARTUP_PROMPT_SENT:-0}
 
 # ─── Phase feature flags (cmd_107 Phase 1/2/3) ───
 # ASW_PHASE:
-#   1 = self-watch base (compatible)
+#   1 = self-watch base (compatible) — Copilot/stop-hook 非対応環境はここを使用
 #   2 = disable normal nudge by default
 #   3 = FINAL_ESCALATION_ONLY (send-keys is fallback only)
-ASW_PHASE=${ASW_PHASE:-2}
+# NOTE: Copilot CLI は Stop hook 非対応 → デフォルト Phase 1 固定
+ASW_PHASE=${ASW_PHASE:-1}
 ASW_DISABLE_NORMAL_NUDGE=${ASW_DISABLE_NORMAL_NUDGE:-$([ "${ASW_PHASE}" -ge 2 ] && echo 1 || echo 0)}
 ASW_FINAL_ESCALATION_ONLY=${ASW_FINAL_ESCALATION_ONLY:-$([ "${ASW_PHASE}" -ge 3 ] && echo 1 || echo 0)}
 FINAL_ESCALATION_ONLY=${FINAL_ESCALATION_ONLY:-$ASW_FINAL_ESCALATION_ONLY}
@@ -515,12 +516,18 @@ send_cli_command() {
             fi
             ;;
         copilot)
-            # Copilot: /clearはCtrl-C+再起動, /model非対応→スキップ
+            # Copilot: /clear は Ctrl-C + 再起動, /model 非対応 → スキップ
             if [[ "$cmd" == "/clear" ]]; then
-                echo "[$(date)] [SEND-KEYS] Copilot /clear: sending Ctrl-C + restart for $AGENT_ID" >&2
+                echo "[$(date)] [SEND-KEYS] Copilot /clear: Ctrl-C + restart for $AGENT_ID" >&2
+                # build_cli_command を使って settings.yaml のモデル設定を反映
+                local copilot_restart_cmd
+                if declare -f build_cli_command &>/dev/null; then
+                    copilot_restart_cmd=$(build_cli_command "$AGENT_ID" 2>/dev/null)
+                fi
+                copilot_restart_cmd="${copilot_restart_cmd:-copilot --yolo}"
                 timeout 5 tmux send-keys -t "$PANE_TARGET" C-c 2>/dev/null || true
                 sleep 2
-                timeout 5 tmux send-keys -t "$PANE_TARGET" "copilot --yolo" 2>/dev/null || true
+                timeout 5 tmux send-keys -t "$PANE_TARGET" "$copilot_restart_cmd" 2>/dev/null || true
                 sleep 0.3
                 timeout 5 tmux send-keys -t "$PANE_TARGET" Enter 2>/dev/null || true
                 sleep 3
