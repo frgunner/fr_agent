@@ -107,7 +107,7 @@ git merge main                # or cherry-pick で部分取り込み
 | Phase 3: 構成変更（9→6） | ✅ 完了 | エージェント削減（9→6）、tmux T 字 5 ペインレイアウト適用 |
 | Phase 4: Copilot 主体最適化 | ✅ 完了 | Copilot CLI 統合、MCP 接続、ASW Phase 1 設定 |
 | Phase 5: 業務埋め込み | ✅ 完了 | 指示書注入、projects.yaml 設定、screenshot.path 設定、memory/MEMORY.md 初期化 |
-| Phase 6: 検証 | 未着手 | E2E 動作確認、Memory 永続化検証、メタファ残存ゼロチェック |
+| Phase 6: 検証 | 🟡 一部完了 | 静的チェック完了。E2E・Memory永続化はtmux起動後に手動確認要 |
 
 ### Phase 0 完了の証跡
 
@@ -120,6 +120,28 @@ $ git branch
 * personal/main
   main
 ```
+
+---
+
+### Phase 6 検証記録（2026-05-02）
+
+#### 静的チェック結果（自動実施済み）
+
+| # | 検証項目 | 結果 |
+|---|---|---|
+| 1 | `start.sh` 構文チェック | ✅ OK（`bash -n` pass） |
+| 2 | `agent_status.sh` 構文チェック | ✅ OK（`bash -n` pass、ヘルプ表示正常） |
+| 5 | メタファ残存ゼロ（旧用語 grep） | ✅ **0件**（HANDOFF.md・CHANGELOG.md・reports/ 除外） |
+| 6 | upstream マージ試行 | ✅ **コンフリクトなし**（`git merge --no-commit upstream/main` → Already up to date） |
+
+**upstream 状況**: `personal/main` は `upstream/main` (v4.6.0) のすべてのコミットを含む。コンフリクトなし。
+
+#### 手動確認が必要な項目（tmux 起動後に実施）
+
+| # | 検証項目 | 手順 |
+|---|---|---|
+| 3 | E2E 動作確認 | `./start.sh` 起動 → 「TS型ユーティリティ3つ調査して比較」コマンドを king ペインに入力 → 兵3体並列 → dashboard 集約確認 |
+| 4 | Memory 永続化 | king ペインで `/clear` → 再起動後 `memory/MEMORY.md` の内容が反映されているか確認 |
 
 ---
 
