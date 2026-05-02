@@ -72,7 +72,23 @@ _cli_adapter_is_valid_cli() {
 get_cli_type() {
     local agent_id="$1"
     if [[ -z "$agent_id" ]]; then
-        echo "claude"
+        # agent_id 未指定: cli.default を返す
+        local default_cli
+        default_cli=$("$CLI_ADAPTER_PROJECT_ROOT/.venv/bin/python3" -c "
+import yaml, sys
+try:
+    with open('${CLI_ADAPTER_SETTINGS}') as f:
+        cfg = yaml.safe_load(f) or {}
+    cli = cfg.get('cli', {})
+    if isinstance(cli, dict):
+        d = cli.get('default', 'claude')
+        print(d if d in ('claude', 'codex', 'copilot', 'kimi') else 'claude')
+    else:
+        print('claude')
+except Exception:
+    print('claude')
+" 2>/dev/null)
+        echo "${default_cli:-claude}"
         return 0
     fi
 
