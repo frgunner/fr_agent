@@ -27,10 +27,10 @@
 
 # Instructions (core OSS)
 !instructions/
-!instructions/shogun.md
-!instructions/karo.md
-!instructions/ashigaru.md
-!instructions/gunshi.md
+!instructions/king.md
+!instructions/marshal.md
+!instructions/soldier.md
+!instructions/strategist.md
 
 # Multi-CLI: CLI-specific tool descriptions
 !instructions/cli_specific/
@@ -59,7 +59,7 @@
 !AGENTS.md
 
 # Setup and deployment scripts
-!shutsujin_departure.sh
+!start.sh
 !first_setup.sh
 !setup.sh
 !install.bat
@@ -135,21 +135,21 @@
 !skills/
 !skills/skill-creator/
 !skills/skill-creator/SKILL.md
-!skills/shogun-agent-status/
-!skills/shogun-agent-status/SKILL.md
-!skills/shogun-model-list/
-!skills/shogun-model-list/SKILL.md
-!skills/shogun-bloom-config/
-!skills/shogun-bloom-config/SKILL.md
-!skills/shogun-model-switch/
-!skills/shogun-model-switch/SKILL.md
-!skills/shogun-readme-sync/
-!skills/shogun-readme-sync/SKILL.md
-!skills/shogun-screenshot/
-!skills/shogun-screenshot/SKILL.md
-!skills/shogun-screenshot/scripts/
-!skills/shogun-screenshot/scripts/*.sh
-!skills/shogun-screenshot/scripts/*.py
+!skills/king-agent-status/
+!skills/king-agent-status/SKILL.md
+!skills/king-model-list/
+!skills/king-model-list/SKILL.md
+!skills/king-bloom-config/
+!skills/king-bloom-config/SKILL.md
+!skills/king-model-switch/
+!skills/king-model-switch/SKILL.md
+!skills/king-readme-sync/
+!skills/king-readme-sync/SKILL.md
+!skills/king-screenshot/
+!skills/king-screenshot/SKILL.md
+!skills/king-screenshot/scripts/
+!skills/king-screenshot/scripts/*.sh
+!skills/king-screenshot/scripts/*.py
 
 # Python venv (explicit deny — whitelist patterns like LICENSE leak through !*/)
 .venv/

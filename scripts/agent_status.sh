@@ -154,8 +154,8 @@ if [[ -x "$PYTHON" ]]; then
     PYTHON_AVAILABLE=true
 fi
 
-# Agent definitions (from shutsujin_departure.sh)
-AGENTS=("karo" "ashigaru1" "ashigaru2" "ashigaru3" "ashigaru4" "ashigaru5" "ashigaru6" "ashigaru7" "gunshi")
+# Agent definitions (from start.sh)
+AGENTS=("marshal" "soldier1" "soldier2" "soldier3" "soldier4" "soldier5" "soldier6" "soldier7" "strategist")
 
 # pane-base-index
 PANE_BASE=$(tmux show-options -gv pane-base-index 2>/dev/null || echo 0)
@@ -216,7 +216,7 @@ fi
 for i in "${!AGENTS[@]}"; do
     agent="${AGENTS[$i]}"
     pane_idx=$((PANE_BASE + i))
-    pane_target="multiagent:agents.${pane_idx}"
+    pane_target="agents:agents.${pane_idx}"
 
     # CLI type
     if $CLI_ADAPTER_AVAILABLE; then

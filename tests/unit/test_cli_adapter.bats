@@ -31,31 +31,31 @@ YAML
 cli:
   default: claude
   agents:
-    shogun:
+    king:
       type: claude
       model: opus
-    karo:
+    marshal:
       type: claude
       model: opus
-    ashigaru1:
+    soldier1:
       type: claude
       model: sonnet
-    ashigaru2:
+    soldier2:
       type: claude
       model: sonnet
-    ashigaru3:
+    soldier3:
       type: claude
       model: sonnet
-    ashigaru4:
+    soldier4:
       type: claude
       model: sonnet
-    ashigaru5:
+    soldier5:
       type: codex
-    ashigaru6:
+    soldier6:
       type: codex
-    ashigaru7:
+    soldier7:
       type: copilot
-    ashigaru8:
+    soldier8:
       type: copilot
 YAML
 
@@ -64,8 +64,8 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru5: codex
-    ashigaru7: copilot
+    soldier5: codex
+    soldier7: copilot
 YAML
 
     # 不正CLI名
@@ -73,7 +73,7 @@ YAML
 cli:
   default: claudee
   agents:
-    ashigaru1: invalid_cli
+    soldier1: invalid_cli
 YAML
 
     # codexデフォルト
@@ -98,14 +98,14 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: haiku
-    ashigaru5:
+    soldier5:
       type: codex
       model: gpt-5
 models:
-  karo: sonnet
+  marshal: sonnet
 YAML
 
     # kimi CLI settings
@@ -113,10 +113,10 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru3:
+    soldier3:
       type: kimi
       model: k2.5
-    ashigaru4:
+    soldier4:
       type: kimi
 YAML
 
@@ -147,73 +147,73 @@ load_adapter_with() {
 
 @test "get_cli_type: cliセクションなし → claude (後方互換)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_cli_type "shogun")
+    result=$(get_cli_type "king")
     [ "$result" = "claude" ]
 }
 
 @test "get_cli_type: claude only設定 → claude" {
     load_adapter_with "${TEST_TMP}/settings_claude_only.yaml"
-    result=$(get_cli_type "ashigaru1")
+    result=$(get_cli_type "soldier1")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: mixed設定 shogun → claude" {
+@test "get_cli_type: mixed設定 king → claude" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_cli_type "shogun")
+    result=$(get_cli_type "king")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: mixed設定 ashigaru5 → codex" {
+@test "get_cli_type: mixed設定 soldier5 → codex" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_cli_type "ashigaru5")
+    result=$(get_cli_type "soldier5")
     [ "$result" = "codex" ]
 }
 
-@test "get_cli_type: mixed設定 ashigaru7 → copilot" {
+@test "get_cli_type: mixed設定 soldier7 → copilot" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_cli_type "ashigaru7")
+    result=$(get_cli_type "soldier7")
     [ "$result" = "copilot" ]
 }
 
-@test "get_cli_type: mixed設定 ashigaru1 → claude (個別設定)" {
+@test "get_cli_type: mixed設定 soldier1 → claude (個別設定)" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_cli_type "ashigaru1")
+    result=$(get_cli_type "soldier1")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: 文字列形式 ashigaru5 → codex" {
+@test "get_cli_type: 文字列形式 soldier5 → codex" {
     load_adapter_with "${TEST_TMP}/settings_string_agents.yaml"
-    result=$(get_cli_type "ashigaru5")
+    result=$(get_cli_type "soldier5")
     [ "$result" = "codex" ]
 }
 
-@test "get_cli_type: 文字列形式 ashigaru7 → copilot" {
+@test "get_cli_type: 文字列形式 soldier7 → copilot" {
     load_adapter_with "${TEST_TMP}/settings_string_agents.yaml"
-    result=$(get_cli_type "ashigaru7")
+    result=$(get_cli_type "soldier7")
     [ "$result" = "copilot" ]
 }
 
-@test "get_cli_type: kimi設定 ashigaru3 → kimi" {
+@test "get_cli_type: kimi設定 soldier3 → kimi" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(get_cli_type "ashigaru3")
+    result=$(get_cli_type "soldier3")
     [ "$result" = "kimi" ]
 }
 
-@test "get_cli_type: kimi設定 ashigaru4 → kimi (モデル指定なし)" {
+@test "get_cli_type: kimi設定 soldier4 → kimi (モデル指定なし)" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(get_cli_type "ashigaru4")
+    result=$(get_cli_type "soldier4")
     [ "$result" = "kimi" ]
 }
 
 @test "get_cli_type: kimiデフォルト設定 → kimi" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
-    result=$(get_cli_type "ashigaru1")
+    result=$(get_cli_type "soldier1")
     [ "$result" = "kimi" ]
 }
 
 @test "get_cli_type: 未定義agent → default継承" {
     load_adapter_with "${TEST_TMP}/settings_codex_default.yaml"
-    result=$(get_cli_type "ashigaru3")
+    result=$(get_cli_type "soldier3")
     [ "$result" = "codex" ]
 }
 
@@ -223,49 +223,49 @@ load_adapter_with() {
     [ "$result" = "claude" ]
 }
 
-# --- 全ashigaru パターン ---
+# --- 全soldier パターン ---
 
-@test "get_cli_type: mixed設定 ashigaru1-8全パターン" {
+@test "get_cli_type: mixed設定 soldier1-8全パターン" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    [ "$(get_cli_type ashigaru1)" = "claude" ]
-    [ "$(get_cli_type ashigaru2)" = "claude" ]
-    [ "$(get_cli_type ashigaru3)" = "claude" ]
-    [ "$(get_cli_type ashigaru4)" = "claude" ]
-    [ "$(get_cli_type ashigaru5)" = "codex" ]
-    [ "$(get_cli_type ashigaru6)" = "codex" ]
-    [ "$(get_cli_type ashigaru7)" = "copilot" ]
-    [ "$(get_cli_type ashigaru8)" = "copilot" ]
+    [ "$(get_cli_type soldier1)" = "claude" ]
+    [ "$(get_cli_type soldier2)" = "claude" ]
+    [ "$(get_cli_type soldier3)" = "claude" ]
+    [ "$(get_cli_type soldier4)" = "claude" ]
+    [ "$(get_cli_type soldier5)" = "codex" ]
+    [ "$(get_cli_type soldier6)" = "codex" ]
+    [ "$(get_cli_type soldier7)" = "copilot" ]
+    [ "$(get_cli_type soldier8)" = "copilot" ]
 }
 
 # --- エラー系 ---
 
 @test "get_cli_type: 不正CLI名 → claude フォールバック" {
     load_adapter_with "${TEST_TMP}/settings_invalid_cli.yaml"
-    result=$(get_cli_type "ashigaru1")
+    result=$(get_cli_type "soldier1")
     [ "$result" = "claude" ]
 }
 
 @test "get_cli_type: 不正default → claude フォールバック" {
     load_adapter_with "${TEST_TMP}/settings_invalid_cli.yaml"
-    result=$(get_cli_type "karo")
+    result=$(get_cli_type "marshal")
     [ "$result" = "claude" ]
 }
 
 @test "get_cli_type: 空YAMLファイル → claude" {
     load_adapter_with "${TEST_TMP}/settings_empty.yaml"
-    result=$(get_cli_type "shogun")
+    result=$(get_cli_type "king")
     [ "$result" = "claude" ]
 }
 
 @test "get_cli_type: YAML構文エラー → claude" {
     load_adapter_with "${TEST_TMP}/settings_broken.yaml"
-    result=$(get_cli_type "ashigaru1")
+    result=$(get_cli_type "soldier1")
     [ "$result" = "claude" ]
 }
 
 @test "get_cli_type: 存在しないファイル → claude" {
     load_adapter_with "/nonexistent/path/settings.yaml"
-    result=$(get_cli_type "shogun")
+    result=$(get_cli_type "king")
     [ "$result" = "claude" ]
 }
 
@@ -275,50 +275,50 @@ load_adapter_with() {
 
 @test "build_cli_command: claude + model → claude --model opus --dangerously-skip-permissions" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(build_cli_command "shogun")
+    result=$(build_cli_command "king")
     [ "$result" = "claude --model opus --dangerously-skip-permissions" ]
 }
 
 @test "build_cli_command: PERMISSION_FLAG override → claude --permission-mode auto-approved" {
     PERMISSION_FLAG="--permission-mode auto-approved"
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(build_cli_command "shogun")
+    result=$(build_cli_command "king")
     [ "$result" = "claude --model opus --permission-mode auto-approved" ]
 }
 
 @test "build_cli_command: codex + default model → codex --model sonnet ..." {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(build_cli_command "ashigaru5")
+    result=$(build_cli_command "soldier5")
     [ "$result" = "codex --model sonnet --search --dangerously-bypass-approvals-and-sandbox --no-alt-screen" ]
 }
 
 @test "build_cli_command: copilot → copilot --yolo" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(build_cli_command "ashigaru7")
+    result=$(build_cli_command "soldier7")
     [ "$result" = "copilot --yolo" ]
 }
 
 @test "build_cli_command: kimi + model → kimi --yolo --model k2.5" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(build_cli_command "ashigaru3")
+    result=$(build_cli_command "soldier3")
     [ "$result" = "kimi --yolo --model k2.5" ]
 }
 
 @test "build_cli_command: kimi (モデル指定なし) → kimi --yolo --model k2.5" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(build_cli_command "ashigaru4")
+    result=$(build_cli_command "soldier4")
     [ "$result" = "kimi --yolo --model k2.5" ]
 }
 
 @test "build_cli_command: cliセクションなし → claude フォールバック" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [[ "$result" == claude*--dangerously-skip-permissions ]]
 }
 
 @test "build_cli_command: settings読取失敗 → claude フォールバック" {
     load_adapter_with "/nonexistent/settings.yaml"
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [[ "$result" == claude*--dangerously-skip-permissions ]]
 }
 
@@ -326,78 +326,78 @@ load_adapter_with() {
 # get_instruction_file テスト
 # =============================================================================
 
-@test "get_instruction_file: shogun + claude → instructions/shogun.md" {
+@test "get_instruction_file: king + claude → instructions/king.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_instruction_file "shogun")
-    [ "$result" = "instructions/shogun.md" ]
+    result=$(get_instruction_file "king")
+    [ "$result" = "instructions/king.md" ]
 }
 
-@test "get_instruction_file: karo + claude → instructions/karo.md" {
+@test "get_instruction_file: marshal + claude → instructions/marshal.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_instruction_file "karo")
-    [ "$result" = "instructions/karo.md" ]
+    result=$(get_instruction_file "marshal")
+    [ "$result" = "instructions/marshal.md" ]
 }
 
-@test "get_instruction_file: ashigaru1 + claude → instructions/ashigaru.md" {
+@test "get_instruction_file: soldier1 + claude → instructions/soldier.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_instruction_file "ashigaru1")
-    [ "$result" = "instructions/ashigaru.md" ]
+    result=$(get_instruction_file "soldier1")
+    [ "$result" = "instructions/soldier.md" ]
 }
 
-@test "get_instruction_file: ashigaru5 + codex → instructions/codex-ashigaru.md" {
+@test "get_instruction_file: soldier5 + codex → instructions/codex-soldier.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_instruction_file "ashigaru5")
-    [ "$result" = "instructions/codex-ashigaru.md" ]
+    result=$(get_instruction_file "soldier5")
+    [ "$result" = "instructions/codex-soldier.md" ]
 }
 
-@test "get_instruction_file: ashigaru7 + copilot → .github/copilot-instructions-ashigaru.md" {
+@test "get_instruction_file: soldier7 + copilot → .github/copilot-instructions-soldier.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
-    result=$(get_instruction_file "ashigaru7")
-    [ "$result" = ".github/copilot-instructions-ashigaru.md" ]
+    result=$(get_instruction_file "soldier7")
+    [ "$result" = ".github/copilot-instructions-soldier.md" ]
 }
 
-@test "get_instruction_file: ashigaru3 + kimi → instructions/generated/kimi-ashigaru.md" {
+@test "get_instruction_file: soldier3 + kimi → instructions/generated/kimi-soldier.md" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(get_instruction_file "ashigaru3")
-    [ "$result" = "instructions/generated/kimi-ashigaru.md" ]
+    result=$(get_instruction_file "soldier3")
+    [ "$result" = "instructions/generated/kimi-soldier.md" ]
 }
 
-@test "get_instruction_file: shogun + kimi → instructions/generated/kimi-shogun.md" {
+@test "get_instruction_file: king + kimi → instructions/generated/kimi-king.md" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
-    result=$(get_instruction_file "shogun")
-    [ "$result" = "instructions/generated/kimi-shogun.md" ]
+    result=$(get_instruction_file "king")
+    [ "$result" = "instructions/generated/kimi-king.md" ]
 }
 
 @test "get_instruction_file: cli_type引数で明示指定 (codex)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_instruction_file "shogun" "codex")
-    [ "$result" = "instructions/codex-shogun.md" ]
+    result=$(get_instruction_file "king" "codex")
+    [ "$result" = "instructions/codex-king.md" ]
 }
 
 @test "get_instruction_file: cli_type引数で明示指定 (copilot)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_instruction_file "karo" "copilot")
-    [ "$result" = ".github/copilot-instructions-karo.md" ]
+    result=$(get_instruction_file "marshal" "copilot")
+    [ "$result" = ".github/copilot-instructions-marshal.md" ]
 }
 
 @test "get_instruction_file: 全CLI × 全role組み合わせ" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     # claude
-    [ "$(get_instruction_file shogun claude)" = "instructions/shogun.md" ]
-    [ "$(get_instruction_file karo claude)" = "instructions/karo.md" ]
-    [ "$(get_instruction_file ashigaru1 claude)" = "instructions/ashigaru.md" ]
+    [ "$(get_instruction_file king claude)" = "instructions/king.md" ]
+    [ "$(get_instruction_file marshal claude)" = "instructions/marshal.md" ]
+    [ "$(get_instruction_file soldier1 claude)" = "instructions/soldier.md" ]
     # codex
-    [ "$(get_instruction_file shogun codex)" = "instructions/codex-shogun.md" ]
-    [ "$(get_instruction_file karo codex)" = "instructions/codex-karo.md" ]
-    [ "$(get_instruction_file ashigaru3 codex)" = "instructions/codex-ashigaru.md" ]
+    [ "$(get_instruction_file king codex)" = "instructions/codex-king.md" ]
+    [ "$(get_instruction_file marshal codex)" = "instructions/codex-marshal.md" ]
+    [ "$(get_instruction_file soldier3 codex)" = "instructions/codex-soldier.md" ]
     # copilot
-    [ "$(get_instruction_file shogun copilot)" = ".github/copilot-instructions-shogun.md" ]
-    [ "$(get_instruction_file karo copilot)" = ".github/copilot-instructions-karo.md" ]
-    [ "$(get_instruction_file ashigaru5 copilot)" = ".github/copilot-instructions-ashigaru.md" ]
+    [ "$(get_instruction_file king copilot)" = ".github/copilot-instructions-king.md" ]
+    [ "$(get_instruction_file marshal copilot)" = ".github/copilot-instructions-marshal.md" ]
+    [ "$(get_instruction_file soldier5 copilot)" = ".github/copilot-instructions-soldier.md" ]
     # kimi
-    [ "$(get_instruction_file shogun kimi)" = "instructions/generated/kimi-shogun.md" ]
-    [ "$(get_instruction_file karo kimi)" = "instructions/generated/kimi-karo.md" ]
-    [ "$(get_instruction_file ashigaru7 kimi)" = "instructions/generated/kimi-ashigaru.md" ]
+    [ "$(get_instruction_file king kimi)" = "instructions/generated/kimi-king.md" ]
+    [ "$(get_instruction_file marshal kimi)" = "instructions/generated/kimi-marshal.md" ]
+    [ "$(get_instruction_file soldier7 kimi)" = "instructions/generated/kimi-soldier.md" ]
 }
 
 @test "get_instruction_file: 不明なagent_id → 空文字 + return 1" {
@@ -486,45 +486,45 @@ load_adapter_with() {
 # get_agent_model テスト
 # =============================================================================
 
-@test "get_agent_model: cliセクションなし shogun → opus (デフォルト)" {
+@test "get_agent_model: cliセクションなし king → opus (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_agent_model "shogun")
+    result=$(get_agent_model "king")
     [ "$result" = "opus" ]
 }
 
-@test "get_agent_model: cliセクションなし karo → sonnet (デフォルト)" {
+@test "get_agent_model: cliセクションなし marshal → sonnet (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_agent_model "karo")
+    result=$(get_agent_model "marshal")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: cliセクションなし ashigaru1 → sonnet (デフォルト)" {
+@test "get_agent_model: cliセクションなし soldier1 → sonnet (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_agent_model "ashigaru1")
+    result=$(get_agent_model "soldier1")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: cliセクションなし ashigaru5 → sonnet (デフォルト)" {
+@test "get_agent_model: cliセクションなし soldier5 → sonnet (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
-    result=$(get_agent_model "ashigaru5")
+    result=$(get_agent_model "soldier5")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: YAML指定 ashigaru1 → haiku (オーバーライド)" {
+@test "get_agent_model: YAML指定 soldier1 → haiku (オーバーライド)" {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
-    result=$(get_agent_model "ashigaru1")
+    result=$(get_agent_model "soldier1")
     [ "$result" = "haiku" ]
 }
 
-@test "get_agent_model: modelsセクションから取得 karo → sonnet" {
+@test "get_agent_model: modelsセクションから取得 marshal → sonnet" {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
-    result=$(get_agent_model "karo")
+    result=$(get_agent_model "marshal")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: codexエージェントのmodel ashigaru5 → gpt-5" {
+@test "get_agent_model: codexエージェントのmodel soldier5 → gpt-5" {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
-    result=$(get_agent_model "ashigaru5")
+    result=$(get_agent_model "soldier5")
     [ "$result" = "gpt-5" ]
 }
 
@@ -534,27 +534,27 @@ load_adapter_with() {
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: kimi CLI ashigaru3 → k2.5 (YAML指定)" {
+@test "get_agent_model: kimi CLI soldier3 → k2.5 (YAML指定)" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(get_agent_model "ashigaru3")
+    result=$(get_agent_model "soldier3")
     [ "$result" = "k2.5" ]
 }
 
-@test "get_agent_model: kimi CLI ashigaru4 → k2.5 (デフォルト)" {
+@test "get_agent_model: kimi CLI soldier4 → k2.5 (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
-    result=$(get_agent_model "ashigaru4")
+    result=$(get_agent_model "soldier4")
     [ "$result" = "k2.5" ]
 }
 
-@test "get_agent_model: kimi CLI shogun → k2.5 (デフォルト)" {
+@test "get_agent_model: kimi CLI king → k2.5 (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
-    result=$(get_agent_model "shogun")
+    result=$(get_agent_model "king")
     [ "$result" = "k2.5" ]
 }
 
-@test "get_agent_model: kimi CLI karo → k2.5 (デフォルト)" {
+@test "get_agent_model: kimi CLI marshal → k2.5 (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
-    result=$(get_agent_model "karo")
+    result=$(get_agent_model "marshal")
     [ "$result" = "k2.5" ]
 }
 
@@ -567,13 +567,13 @@ load_adapter_with() {
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-sonnet-4-6
       thinking: true
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "ashigaru1")
+    result=$(get_model_display_name "soldier1")
     [ "$result" = "Sonnet+T" ]
 }
 
@@ -582,13 +582,13 @@ YAML
 cli:
   default: claude
   agents:
-    gunshi:
+    strategist:
       type: claude
       model: claude-opus-4-6
       thinking: true
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "gunshi")
+    result=$(get_model_display_name "strategist")
     [ "$result" = "Opus+T" ]
 }
 
@@ -597,13 +597,13 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru2:
+    soldier2:
       type: claude
       model: claude-haiku-4-5-20251001
       thinking: false
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "ashigaru2")
+    result=$(get_model_display_name "soldier2")
     [ "$result" = "Haiku" ]
 }
 
@@ -612,12 +612,12 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru3:
+    soldier3:
       type: claude
       model: claude-sonnet-4-6
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "ashigaru3")
+    result=$(get_model_display_name "soldier3")
     [ "$result" = "Sonnet+T" ]
 }
 
@@ -626,12 +626,12 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru4:
+    soldier4:
       type: codex
       model: gpt-5.3-codex-spark
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "ashigaru4")
+    result=$(get_model_display_name "soldier4")
     [ "$result" = "Spark" ]
 }
 
@@ -640,12 +640,12 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru5:
+    soldier5:
       type: codex
       model: gpt-5.3-codex
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "ashigaru5")
+    result=$(get_model_display_name "soldier5")
     [ "$result" = "Codex5.3" ]
 }
 
@@ -654,12 +654,12 @@ YAML
 cli:
   default: kimi
   agents:
-    ashigaru6:
+    soldier6:
       type: kimi
       model: k2.5
 YAML
     load_adapter_with "${TEST_TMP}/settings_display.yaml"
-    result=$(get_model_display_name "ashigaru6")
+    result=$(get_model_display_name "soldier6")
     [ "$result" = "Kimi" ]
 }
 
@@ -668,31 +668,31 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-sonnet-4-6
       thinking: true
-    ashigaru2:
+    soldier2:
       type: claude
       model: claude-opus-4-6
       thinking: false
-    ashigaru3:
+    soldier3:
       type: claude
       model: claude-haiku-4-5-20251001
       thinking: true
-    ashigaru4:
+    soldier4:
       type: codex
       model: gpt-5.3-codex-spark
-    ashigaru5:
+    soldier5:
       type: codex
       model: gpt-5.3-codex
 YAML
     load_adapter_with "${TEST_TMP}/settings_display_all.yaml"
-    [ "$(get_model_display_name ashigaru1)" = "Sonnet+T" ]
-    [ "$(get_model_display_name ashigaru2)" = "Opus" ]
-    [ "$(get_model_display_name ashigaru3)" = "Haiku+T" ]
-    [ "$(get_model_display_name ashigaru4)" = "Spark" ]
-    [ "$(get_model_display_name ashigaru5)" = "Codex5.3" ]
+    [ "$(get_model_display_name soldier1)" = "Sonnet+T" ]
+    [ "$(get_model_display_name soldier2)" = "Opus" ]
+    [ "$(get_model_display_name soldier3)" = "Haiku+T" ]
+    [ "$(get_model_display_name soldier4)" = "Spark" ]
+    [ "$(get_model_display_name soldier5)" = "Codex5.3" ]
 }
 
 # =============================================================================
@@ -704,13 +704,13 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-sonnet-4-6
       thinking: true
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [ "$result" = "claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
 }
 
@@ -719,13 +719,13 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-sonnet-4-6
       thinking: false
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [ "$result" = "MAX_THINKING_TOKENS=0 claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
 }
 
@@ -734,12 +734,12 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru1:
+    soldier1:
       type: claude
       model: claude-sonnet-4-6
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
-    result=$(build_cli_command "ashigaru1")
+    result=$(build_cli_command "soldier1")
     [ "$result" = "claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
 }
 
@@ -748,13 +748,13 @@ YAML
 cli:
   default: claude
   agents:
-    ashigaru5:
+    soldier5:
       type: codex
       model: gpt-5.3-codex
       thinking: false
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
-    result=$(build_cli_command "ashigaru5")
+    result=$(build_cli_command "soldier5")
     [[ "$result" != MAX_THINKING_TOKENS* ]]
     [[ "$result" == codex* ]]
 }

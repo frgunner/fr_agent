@@ -7,8 +7,8 @@
 #
 # 使用例:
 #   source lib/agent_status.sh
-#   agent_is_busy_check "multiagent:agents.0"
-#   state=$(get_pane_state_label "multiagent:agents.3")
+#   agent_is_busy_check "agents:agents.0"
+#   state=$(get_pane_state_label "agents:agents.3")
 
 # agent_is_busy_check <pane_target>
 # tmux paneの末尾5行からCLI固有のidle/busyパターンを検出する。

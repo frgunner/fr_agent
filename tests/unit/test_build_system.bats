@@ -59,104 +59,104 @@ setup() {
 # ファイル生成テスト — Claude
 # =============================================================================
 
-@test "claude: shogun.md generated" {
-    [ -f "$OUTPUT_DIR/shogun.md" ]
+@test "claude: king.md generated" {
+    [ -f "$OUTPUT_DIR/king.md" ]
 }
 
-@test "claude: karo.md generated" {
-    [ -f "$OUTPUT_DIR/karo.md" ]
+@test "claude: marshal.md generated" {
+    [ -f "$OUTPUT_DIR/marshal.md" ]
 }
 
-@test "claude: ashigaru.md generated" {
-    [ -f "$OUTPUT_DIR/ashigaru.md" ]
+@test "claude: soldier.md generated" {
+    [ -f "$OUTPUT_DIR/soldier.md" ]
 }
 
 # =============================================================================
 # ファイル生成テスト — Codex
 # =============================================================================
 
-@test "codex: codex-shogun.md generated" {
-    [ -f "$OUTPUT_DIR/codex-shogun.md" ]
+@test "codex: codex-king.md generated" {
+    [ -f "$OUTPUT_DIR/codex-king.md" ]
 }
 
-@test "codex: codex-karo.md generated" {
-    [ -f "$OUTPUT_DIR/codex-karo.md" ]
+@test "codex: codex-marshal.md generated" {
+    [ -f "$OUTPUT_DIR/codex-marshal.md" ]
 }
 
-@test "codex: codex-ashigaru.md generated" {
-    [ -f "$OUTPUT_DIR/codex-ashigaru.md" ]
+@test "codex: codex-soldier.md generated" {
+    [ -f "$OUTPUT_DIR/codex-soldier.md" ]
 }
 
 # =============================================================================
 # ファイル生成テスト — Copilot (Phase 2+3 受入基準)
 # =============================================================================
 
-@test "copilot: copilot-shogun.md generated [Phase 2+3]" {
-    [ -f "$OUTPUT_DIR/copilot-shogun.md" ]
+@test "copilot: copilot-king.md generated [Phase 2+3]" {
+    [ -f "$OUTPUT_DIR/copilot-king.md" ]
 }
 
-@test "copilot: copilot-karo.md generated [Phase 2+3]" {
-    [ -f "$OUTPUT_DIR/copilot-karo.md" ]
+@test "copilot: copilot-marshal.md generated [Phase 2+3]" {
+    [ -f "$OUTPUT_DIR/copilot-marshal.md" ]
 }
 
-@test "copilot: copilot-ashigaru.md generated [Phase 2+3]" {
-    [ -f "$OUTPUT_DIR/copilot-ashigaru.md" ]
+@test "copilot: copilot-soldier.md generated [Phase 2+3]" {
+    [ -f "$OUTPUT_DIR/copilot-soldier.md" ]
 }
 
 # =============================================================================
 # 内容検証テスト — 空でないこと
 # =============================================================================
 
-@test "content: shogun.md is not empty" {
-    [ -s "$OUTPUT_DIR/shogun.md" ]
+@test "content: king.md is not empty" {
+    [ -s "$OUTPUT_DIR/king.md" ]
 }
 
-@test "content: karo.md is not empty" {
-    [ -s "$OUTPUT_DIR/karo.md" ]
+@test "content: marshal.md is not empty" {
+    [ -s "$OUTPUT_DIR/marshal.md" ]
 }
 
-@test "content: ashigaru.md is not empty" {
-    [ -s "$OUTPUT_DIR/ashigaru.md" ]
+@test "content: soldier.md is not empty" {
+    [ -s "$OUTPUT_DIR/soldier.md" ]
 }
 
-@test "content: codex-shogun.md is not empty" {
-    [ -s "$OUTPUT_DIR/codex-shogun.md" ]
+@test "content: codex-king.md is not empty" {
+    [ -s "$OUTPUT_DIR/codex-king.md" ]
 }
 
-@test "content: codex-karo.md is not empty" {
-    [ -s "$OUTPUT_DIR/codex-karo.md" ]
+@test "content: codex-marshal.md is not empty" {
+    [ -s "$OUTPUT_DIR/codex-marshal.md" ]
 }
 
-@test "content: codex-ashigaru.md is not empty" {
-    [ -s "$OUTPUT_DIR/codex-ashigaru.md" ]
+@test "content: codex-soldier.md is not empty" {
+    [ -s "$OUTPUT_DIR/codex-soldier.md" ]
 }
 
 # =============================================================================
 # 内容検証テスト — ロール名含有
 # =============================================================================
 
-@test "content: shogun.md contains shogun role reference" {
-    grep -qi "shogun\|将軍" "$OUTPUT_DIR/shogun.md"
+@test "content: king.md contains king role reference" {
+    grep -qi "king\|King" "$OUTPUT_DIR/king.md"
 }
 
-@test "content: karo.md contains karo role reference" {
-    grep -qi "karo\|家老" "$OUTPUT_DIR/karo.md"
+@test "content: marshal.md contains marshal role reference" {
+    grep -qi "marshal\|Marshal" "$OUTPUT_DIR/marshal.md"
 }
 
-@test "content: ashigaru.md contains ashigaru role reference" {
-    grep -qi "ashigaru\|足軽" "$OUTPUT_DIR/ashigaru.md"
+@test "content: soldier.md contains soldier role reference" {
+    grep -qi "soldier\|Soldier" "$OUTPUT_DIR/soldier.md"
 }
 
-@test "content: codex-shogun.md contains shogun role reference" {
-    grep -qi "shogun\|将軍" "$OUTPUT_DIR/codex-shogun.md"
+@test "content: codex-king.md contains king role reference" {
+    grep -qi "king\|King" "$OUTPUT_DIR/codex-king.md"
 }
 
-@test "content: codex-karo.md contains karo role reference" {
-    grep -qi "karo\|家老" "$OUTPUT_DIR/codex-karo.md"
+@test "content: codex-marshal.md contains marshal role reference" {
+    grep -qi "marshal\|Marshal" "$OUTPUT_DIR/codex-marshal.md"
 }
 
-@test "content: codex-ashigaru.md contains ashigaru role reference" {
-    grep -qi "ashigaru\|足軽" "$OUTPUT_DIR/codex-ashigaru.md"
+@test "content: codex-soldier.md contains soldier role reference" {
+    grep -qi "soldier\|Soldier" "$OUTPUT_DIR/codex-soldier.md"
 }
 
 # =============================================================================
@@ -165,15 +165,15 @@ setup() {
 
 @test "content: claude files contain Claude-specific tools" {
     # Claude Code固有ツール: Read, Write, Edit, Bash等
-    grep -qi "claude\|Read\|Write\|Edit\|Bash" "$OUTPUT_DIR/shogun.md"
+    grep -qi "claude\|Read\|Write\|Edit\|Bash" "$OUTPUT_DIR/king.md"
 }
 
 @test "content: codex files contain Codex-specific content" {
-    grep -qi "codex\|AGENTS.md\|Codex" "$OUTPUT_DIR/codex-shogun.md"
+    grep -qi "codex\|AGENTS.md\|Codex" "$OUTPUT_DIR/codex-king.md"
 }
 
 @test "content: copilot files contain Copilot-specific content [Phase 2+3]" {
-    grep -qi "copilot\|Copilot" "$OUTPUT_DIR/copilot-shogun.md"
+    grep -qi "copilot\|Copilot" "$OUTPUT_DIR/copilot-king.md"
 }
 
 # =============================================================================
@@ -244,30 +244,30 @@ setup() {
     [ "$output" = "0" ]
 }
 
-@test "codex-clear: codex-ashigaru.md has no bare '/clear' in escalation table" {
+@test "codex-clear: codex-soldier.md has no bare '/clear' in escalation table" {
     # 比較表(codex_tools.md由来)以外で/clearが命令として現れないこと
     # エスカレーション行に「/clear sent」があればNG
-    run grep -c '`/clear` sent (max once' "$OUTPUT_DIR/codex-ashigaru.md"
+    run grep -c '`/clear` sent (max once' "$OUTPUT_DIR/codex-soldier.md"
     [ "$output" = "0" ]
 }
 
-@test "codex-clear: codex-ashigaru.md protocol uses CLI-neutral context reset" {
+@test "codex-clear: codex-soldier.md protocol uses CLI-neutral context reset" {
     # protocol.mdのclear_command行がCLI中立表現になっていること
-    grep -q "context reset command via send-keys" "$OUTPUT_DIR/codex-ashigaru.md"
+    grep -q "context reset command via send-keys" "$OUTPUT_DIR/codex-soldier.md"
 }
 
-@test "codex-clear: codex-karo.md has no bare '/clear' in redo protocol" {
+@test "codex-clear: codex-marshal.md has no bare '/clear' in redo protocol" {
     # Redo Protocolで「delivers /clear to the agent →」がそのまま残っていないこと
-    run grep -c 'delivers `/clear` to the agent →' "$OUTPUT_DIR/codex-karo.md"
+    run grep -c 'delivers `/clear` to the agent →' "$OUTPUT_DIR/codex-marshal.md"
     [ "$output" = "0" ]
 }
 
-@test "codex-clear: codex-gunshi.md protocol uses CLI-neutral context reset" {
-    grep -q "context reset command via send-keys" "$OUTPUT_DIR/codex-gunshi.md"
+@test "codex-clear: codex-strategist.md protocol uses CLI-neutral context reset" {
+    grep -q "context reset command via send-keys" "$OUTPUT_DIR/codex-strategist.md"
 }
 
-@test "codex-clear: codex-shogun.md protocol uses CLI-neutral context reset" {
-    grep -q "context reset command via send-keys" "$OUTPUT_DIR/codex-shogun.md"
+@test "codex-clear: codex-king.md protocol uses CLI-neutral context reset" {
+    grep -q "context reset command via send-keys" "$OUTPUT_DIR/codex-king.md"
 }
 
 # =============================================================================

@@ -2,7 +2,7 @@
 # ═══════════════════════════════════════════════════════════════
 # inbox_watcher.sh — メールボックス監視＆起動シグナル配信
 # Usage: bash scripts/inbox_watcher.sh <agent_id> <pane_target> [cli_type]
-# Example: bash scripts/inbox_watcher.sh karo multiagent:0.0 claude
+# Example: bash scripts/inbox_watcher.sh marshal agents:0.0 claude
 #
 # 設計思想:
 #   メッセージ本体はファイル（inbox YAML）に書く = 確実
@@ -51,7 +51,7 @@ if [ "${__INBOX_WATCHER_TESTING__:-}" != "1" ]; then
     # Fix: CLI starts at welcome screen = idle. Create idle flag so watcher
     # doesn't false-busy deadlock waiting for a stop_hook that never fires.
     if [[ "$CLI_TYPE" == "claude" ]]; then
-        touch "${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}"
+        touch "${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}"
         echo "[$(date)] Created initial idle flag for $AGENT_ID (CLI starts idle)" >&2
     fi
 
@@ -191,7 +191,7 @@ disable_normal_nudge() {
         return 1  # Phase 1: never suppress
     fi
     # Phase 2+: check if agent is idle via flag file
-    if [ -f "${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}" ]; then
+    if [ -f "${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}" ]; then
         return 1  # Agent is IDLE → don't suppress, send nudge
     fi
     return 0  # Agent is BUSY → suppress, stop hook will deliver
@@ -316,7 +316,7 @@ try:
             raise SystemExit(0)
 
     # Task YAML status guard: skip auto-recovery if task is cancelled or idle.
-    # This prevents restarting a task that Karo intentionally cancelled via clear_command.
+    # This prevents restarting a task that Marshal intentionally cancelled via clear_command.
     task_yaml_path = os.path.join(
         os.path.dirname(os.path.dirname(inbox)), "tasks", f"{agent_id}.yaml"
     )
@@ -467,10 +467,10 @@ send_cli_command() {
         return 0
     fi
 
-    # Safety: never inject CLI commands into the shogun pane.
-    # Shogun is controlled by the Lord; keystroke injection can clobber human input.
-    if [ "$AGENT_ID" = "shogun" ]; then
-        echo "[$(date)] [SKIP] shogun: suppressing CLI command injection ($cmd)" >&2
+    # Safety: never inject CLI commands into the king pane.
+    # King is controlled by the Lord; keystroke injection can clobber human input.
+    if [ "$AGENT_ID" = "king" ]; then
+        echo "[$(date)] [SKIP] king: suppressing CLI command injection ($cmd)" >&2
         return 0
     fi
 
@@ -608,10 +608,10 @@ send_context_reset() {
     effective_cli=$(get_effective_cli_type)
 
     # Safety: never auto-reset context for command-layer agents.
-    # Only ashigaru should receive automatic context resets (clear stale task context).
-    # Shogun (human-controlled), Karo (coordinator state), Gunshi (strategic state)
+    # Only soldier should receive automatic context resets (clear stale task context).
+    # King (human-controlled), Marshal (coordinator state), Strategist (strategic state)
     # all maintain complex running context that should not be wiped automatically.
-    if [ "$AGENT_ID" = "shogun" ] || [ "$AGENT_ID" = "karo" ] || [ "$AGENT_ID" = "gunshi" ]; then
+    if [ "$AGENT_ID" = "king" ] || [ "$AGENT_ID" = "marshal" ] || [ "$AGENT_ID" = "strategist" ]; then
         echo "[$(date)] [SKIP] $AGENT_ID: suppressing context reset (command-layer agent)" >&2
         return 0
     fi
@@ -718,7 +718,7 @@ agent_is_busy() {
     effective_cli=$(get_effective_cli_type)
     if [[ "$effective_cli" == "claude" ]]; then
         # フラグファイル方式: フラグなし=busy(return 0)、あり=idle(return 1)
-        [ ! -f "${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}" ]
+        [ ! -f "${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}" ]
     else
         # 従来のpane解析（Codex等フォールバック）
         agent_is_busy_check "$PANE_TARGET"
@@ -737,7 +737,7 @@ pane_is_active() {
 # Function: session_has_client
 # Description: Checks if the tmux session containing PANE_TARGET has at least
 #   one client attached. Used to avoid suppressing send-keys when no human is
-#   watching (e.g. single-pane shogun session where pane_is_active is always true).
+#   watching (e.g. single-pane king session where pane_is_active is always true).
 # Arguments: none (uses global PANE_TARGET)
 # Returns: 0 if at least one client is attached, 1 otherwise
 session_has_client() {
@@ -768,8 +768,8 @@ send_wakeup() {
 
     # 優先度2: Agent busy — nudge送信するとEnterが消失するためスキップ
     # Claude Code: Stop hook catches unread at turn end. Skip nudge to avoid Enter loss.
-    # Exception: shogun — ntfy must be delivered immediately regardless of busy state.
-    if agent_is_busy && [[ "$AGENT_ID" != "shogun" ]]; then
+    # Exception: king — ntfy must be delivered immediately regardless of busy state.
+    if agent_is_busy && [[ "$AGENT_ID" != "king" ]]; then
         local busy_cli_wakeup
         busy_cli_wakeup=$(get_effective_cli_type)
         if [[ "$busy_cli_wakeup" == "claude" ]]; then
@@ -784,7 +784,7 @@ send_wakeup() {
         return 0
     fi
 
-    # Shogun: deliver nudge via send-keys like other agents.
+    # King: deliver nudge via send-keys like other agents.
     # ntfy messages must reach Claude Code directly.
 
     # 優先度3: tmux send-keys（テキストとEnterを分離 — Codex TUI対策）
@@ -850,9 +850,9 @@ send_wakeup_with_escape() {
     effective_cli=$(get_effective_cli_type)
     local c_ctrl_state="skipped"
 
-    # Safety: never send Escape escalation to shogun. It can wipe the Lord's input.
-    if [ "$AGENT_ID" = "shogun" ]; then
-        echo "[$(date)] [SKIP] shogun: suppressing Escape escalation; sending plain nudge" >&2
+    # Safety: never send Escape escalation to king. It can wipe the Lord's input.
+    if [ "$AGENT_ID" = "king" ]; then
+        echo "[$(date)] [SKIP] king: suppressing Escape escalation; sending plain nudge" >&2
         send_wakeup "$unread_count"
         return 0
     fi
@@ -928,10 +928,10 @@ process_unread() {
         FIRST_UNREAD_SEEN=0
         NEW_CONTEXT_SENT=0
         # Ensure idle flag exists (fast-path recovery)
-        touch "${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}" 2>/dev/null || true
+        touch "${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}" 2>/dev/null || true
         if ! agent_is_busy; then
-            # Shogun: only clear input when pane is not active (Lord is away)
-            if [ "$AGENT_ID" = "shogun" ] && pane_is_active; then
+            # King: only clear input when pane is not active (Lord is away)
+            if [ "$AGENT_ID" = "king" ] && pane_is_active; then
                 : # Lord may be typing — skip C-u
             else
                 timeout 2 tmux send-keys -t "$PANE_TARGET" C-u 2>/dev/null || true
@@ -970,7 +970,7 @@ for s in data.get('specials', []):
                 clear_seen=1
                 # Busy guard: skip /clear if agent is currently processing.
                 # Sending /clear during active work destroys in-progress context.
-                if agent_is_busy && [[ "$AGENT_ID" != "shogun" ]]; then
+                if agent_is_busy && [[ "$AGENT_ID" != "king" ]]; then
                     echo "[$(date)] [SKIP] Agent $AGENT_ID is busy — /clear (clear_command) deferred to next cycle" >&2
                     continue
                 fi
@@ -985,11 +985,11 @@ for s in data.get('specials', []):
 
     # /clear は Codex で /new へ変換される。再起動直後の取りこぼし防止として
     # 追加 task_assigned を自動投入し、次サイクルで確実に wake-up 可能にする。
-    # 案B+待機: Karo がタスク YAML を cancelled に更新するまでの猶予を確保してから
+    # 案B+待機: Marshal がタスク YAML を cancelled に更新するまでの猶予を確保してから
     # status チェックを行い、cancelled/idle の場合はスキップする。
     # clear_sent（実際に送信）のみauto-recoveryを起動。busy時スキップは対象外。
     if [ "$clear_sent" -eq 1 ]; then
-        # Wait for Karo to update task YAML status (cancellation race condition mitigation).
+        # Wait for Marshal to update task YAML status (cancellation race condition mitigation).
         # send_cli_command already slept 3s for /clear; add 5s more = ~8s total before check.
         sleep 5
         local recovery_id
@@ -1017,10 +1017,10 @@ for s in data.get('specials', []):
         # When the agent is busy/thinking, do NOT escalate. Interrupting with Escape or /clear
         # can terminate the current thought. Also pause the escalation timer while busy so we
         # don't immediately jump to Phase 2/3 once it becomes idle.
-        # Exception: shogun — ntfy must be delivered immediately.
+        # Exception: king — ntfy must be delivered immediately.
         # Safety net: if busy detection persists for >5 min, assume false-busy (stale flag)
         # and force-create idle flag to allow nudge delivery.
-        if agent_is_busy && [[ "$AGENT_ID" != "shogun" ]]; then
+        if agent_is_busy && [[ "$AGENT_ID" != "king" ]]; then
             local busy_cli
             busy_cli=$(get_effective_cli_type)
             # Stale busy safety net: if agent has been "busy" for >5 minutes with
@@ -1029,7 +1029,7 @@ for s in data.get('specials', []):
             local stale_busy_limit=300  # 5 minutes
             if [ "${FIRST_UNREAD_SEEN:-0}" -gt 0 ] && [ "$((now - FIRST_UNREAD_SEEN))" -ge "$stale_busy_limit" ]; then
                 echo "[$(date)] WARNING: $AGENT_ID busy for $((now - FIRST_UNREAD_SEEN))s with $normal_count unread — forcing idle flag (stale busy recovery)" >&2
-                touch "${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}"
+                touch "${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}"
                 # Fall through to normal nudge/escalation below
             else
                 if [[ "$busy_cli" == "claude" ]]; then
@@ -1054,7 +1054,7 @@ for s in data.get('specials', []):
         # Send /new or /clear once when task_assigned is first detected,
         # to clear stale context from the previous task.
         # Skip if: (1) already sent this batch, (2) clear_command already handled above,
-        #          (3) agent is shogun (human-controlled).
+        #          (3) agent is king (human-controlled).
         if [ "$has_task_assigned" = "1" ] && [ "$NEW_CONTEXT_SENT" -eq 0 ] && [ "$clear_seen" -eq 0 ]; then
             send_context_reset
             NEW_CONTEXT_SENT=1
@@ -1108,8 +1108,8 @@ for s in data.get('specials', []):
                     echo "[$(date)] ESCALATION Phase 3: $AGENT_ID unresponsive for ${age}s, but cli=codex — skipping /clear." >&2
                     FIRST_UNREAD_SEEN=$now  # Reset timer (no destructive action)
                     send_wakeup "$normal_count"
-                elif [ "$AGENT_ID" = "shogun" ] || [ "$AGENT_ID" = "karo" ] || [ "$AGENT_ID" = "gunshi" ]; then
-                    # Command-layer agents (karo/gunshi/shogun): suppress /clear even in Phase 3
+                elif [ "$AGENT_ID" = "king" ] || [ "$AGENT_ID" = "marshal" ] || [ "$AGENT_ID" = "strategist" ]; then
+                    # Command-layer agents (marshal/strategist/king): suppress /clear even in Phase 3
                     echo "[$(date)] [SKIP] ESCALATION Phase 3: $AGENT_ID suppressed (command-layer agent, ${age}s). Using Escape+nudge." >&2
                     FIRST_UNREAD_SEEN=$now  # Reset timer
                     send_wakeup_with_escape "$normal_count"
@@ -1135,12 +1135,12 @@ for s in data.get('specials', []):
         NEW_CONTEXT_SENT=0
         # Ensure idle flag exists when all messages are read.
         # Recovers from stop_hook_inbox.sh flag loss during block cycles.
-        touch "${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}" 2>/dev/null || true
+        touch "${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}" 2>/dev/null || true
         # Clear stale nudge text from input field (Codex CLI prefills last input on idle).
         # Only send C-u when agent is idle — during Working it would be disruptive.
         if ! agent_is_busy; then
-            # Shogun: only clear input when pane is not active (Lord is away)
-            if [ "$AGENT_ID" = "shogun" ] && pane_is_active; then
+            # King: only clear input when pane is not active (Lord is away)
+            if [ "$AGENT_ID" = "king" ] && pane_is_active; then
                 : # Lord may be typing — skip C-u
             else
                 timeout 2 tmux send-keys -t "$PANE_TARGET" C-u 2>/dev/null || true

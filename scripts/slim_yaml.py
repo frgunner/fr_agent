@@ -3,7 +3,7 @@
 YAML Slimming Utility
 
 Removes completed/archived items from YAML queue files to maintain performance.
-- For Karo: Archives completed task/report files and finished command queue entries.
+- For Marshal: Archives completed task/report files and finished command queue entries.
 - For all agents: Archives read: true messages from inbox files.
 """
 
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import yaml
 
-CANONICAL_TASKS = {f'ashigaru{i}' for i in range(1, 9)} | {'gunshi'}
-CANONICAL_REPORTS = {f'ashigaru{i}_report' for i in range(1, 9)} | {'gunshi_report'}
+CANONICAL_TASKS = {f'soldier{i}' for i in range(1, 9)} | {'strategist'}
+CANONICAL_REPORTS = {f'soldier{i}_report' for i in range(1, 9)} | {'strategist_report'}
 IDLE_STUB = {'task': {'status': 'idle'}}
 
 
@@ -53,10 +53,10 @@ def get_queue_dir():
 
 
 def get_active_cmd_ids():
-    """Return command IDs in shogun_to_karo that are not done."""
+    """Return command IDs in king_to_marshal that are not done."""
     queue_dir = get_queue_dir()
-    shogun_file = queue_dir / 'shogun_to_karo.yaml'
-    data = load_yaml(shogun_file)
+    king_file = queue_dir / 'king_to_marshal.yaml'
+    data = load_yaml(king_file)
 
     key = 'commands' if 'commands' in data else 'queue'
     commands = data.get(key, []) if isinstance(data, dict) else []
@@ -248,17 +248,17 @@ def slim_inbox(agent_id, dry_run=False):
     return True
 
 
-def slim_shugun_to_karo():
-    """Archive done/cancelled commands from shogun_to_karo.yaml."""
+def slim_shugun_to_marshal():
+    """Archive done/cancelled commands from king_to_marshal.yaml."""
     queue_dir = get_queue_dir()
     archive_dir = queue_dir / 'archive'
-    shogun_file = queue_dir / 'shogun_to_karo.yaml'
+    king_file = queue_dir / 'king_to_marshal.yaml'
 
-    if not shogun_file.exists():
-        print(f"Warning: {shogun_file} not found", file=sys.stderr)
+    if not king_file.exists():
+        print(f"Warning: {king_file} not found", file=sys.stderr)
         return True
 
-    data = load_yaml(shogun_file)
+    data = load_yaml(king_file)
     # Support both 'commands' and 'queue' keys for backwards compatibility
     key = 'commands' if isinstance(data, dict) and 'commands' in data else 'queue'
     if not data or key not in data:
@@ -286,7 +286,7 @@ def slim_shugun_to_karo():
 
     # Write archived commands to timestamped file
     archive_timestamp = get_timestamp()
-    archive_file = archive_dir / f'shogun_to_karo_{archive_timestamp}.yaml'
+    archive_file = archive_dir / f'king_to_marshal_{archive_timestamp}.yaml'
 
     archive_data = {key: archived}
     if not save_yaml(archive_file, archive_data):
@@ -294,8 +294,8 @@ def slim_shugun_to_karo():
 
     # Update main file with active commands only
     data[key] = active
-    if not save_yaml(shogun_file, data):
-        print(f"Error: Failed to update {shogun_file}, but archive was created", file=sys.stderr)
+    if not save_yaml(king_file, data):
+        print(f"Error: Failed to update {king_file}, but archive was created", file=sys.stderr)
         return False
 
     print(f"Archived {len(archived)} commands to {archive_file.name}", file=sys.stderr)
@@ -366,9 +366,9 @@ def main():
     archive_dir = get_queue_dir() / 'archive'
     archive_dir.mkdir(parents=True, exist_ok=True)
 
-    # Process shogun_to_karo if this is Karo
-    if agent_id == 'karo':
-        if not slim_shugun_to_karo():
+    # Process king_to_marshal if this is Marshal
+    if agent_id == 'marshal':
+        if not slim_shugun_to_marshal():
             sys.exit(1)
         migration(dry_run)
         if not slim_tasks(dry_run):

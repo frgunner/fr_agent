@@ -8,7 +8,7 @@
 # テスト構成:
 #   T-HOOK-001: stop_hook_active=true → exit 0
 #   T-HOOK-002: agent不明 → exit 0
-#   T-HOOK-003: agent_id=shogun → exit 0
+#   T-HOOK-003: agent_id=king → exit 0
 #   T-HOOK-004: 完了メッセージ → inbox_writeが呼ばれる (report_completed)
 #   T-HOOK-005: エラーメッセージ → inbox_writeが呼ばれる (error_report)
 #   T-HOOK-006: 中立メッセージ → inbox_write呼ばれない
@@ -40,7 +40,7 @@ teardown() {
 # Helper: run the REAL hook script with test overrides
 run_hook() {
     local json="$1"
-    local agent_id="${2:-ashigaru1}"
+    local agent_id="${2:-soldier1}"
     __STOP_HOOK_SCRIPT_DIR="$TEST_TMP" \
     __STOP_HOOK_AGENT_ID="$agent_id" \
     run bash "$HOOK_SCRIPT" <<< "$json"
@@ -66,26 +66,26 @@ run_hook_no_agent() {
     [ -z "$output" ]
 }
 
-@test "T-HOOK-003: shogun agent always exits 0" {
-    run_hook '{"stop_hook_active": false, "last_assistant_message": "任務完了"}' "shogun"
+@test "T-HOOK-003: king agent always exits 0" {
+    run_hook '{"stop_hook_active": false, "last_assistant_message": "任務完了"}' "king"
     [ "$status" -eq 0 ]
     [ -z "$output" ]
 }
 
-@test "T-HOOK-004: completion message triggers inbox_write to karo" {
+@test "T-HOOK-004: completion message triggers inbox_write to marshal" {
     run_hook '{"stop_hook_active": false, "last_assistant_message": "任務完了でござる。report YAML更新済み。"}'
     [ "$status" -eq 0 ]
     [ -f "$TEST_TMP/inbox_write_calls.log" ]
-    grep -q "karo" "$TEST_TMP/inbox_write_calls.log"
+    grep -q "marshal" "$TEST_TMP/inbox_write_calls.log"
     grep -q "report_completed" "$TEST_TMP/inbox_write_calls.log"
-    grep -q "ashigaru1" "$TEST_TMP/inbox_write_calls.log"
+    grep -q "soldier1" "$TEST_TMP/inbox_write_calls.log"
 }
 
-@test "T-HOOK-005: error message triggers inbox_write to karo" {
+@test "T-HOOK-005: error message triggers inbox_write to marshal" {
     run_hook '{"stop_hook_active": false, "last_assistant_message": "ファイルが見つからない。エラーで中断する。"}'
     [ "$status" -eq 0 ]
     [ -f "$TEST_TMP/inbox_write_calls.log" ]
-    grep -q "karo" "$TEST_TMP/inbox_write_calls.log"
+    grep -q "marshal" "$TEST_TMP/inbox_write_calls.log"
     grep -q "error_report" "$TEST_TMP/inbox_write_calls.log"
 }
 
@@ -102,10 +102,10 @@ run_hook_no_agent() {
 }
 
 @test "T-HOOK-008: unread inbox messages produce block JSON" {
-    cat > "$TEST_TMP/queue/inbox/ashigaru1.yaml" << 'YAML'
+    cat > "$TEST_TMP/queue/inbox/soldier1.yaml" << 'YAML'
 messages:
   - id: msg_001
-    from: karo
+    from: marshal
     type: task_assigned
     content: "新タスクだ"
     read: false
@@ -117,10 +117,10 @@ YAML
 }
 
 @test "T-HOOK-009: no unread + completion message exits 0 with notification" {
-    cat > "$TEST_TMP/queue/inbox/ashigaru1.yaml" << 'YAML'
+    cat > "$TEST_TMP/queue/inbox/soldier1.yaml" << 'YAML'
 messages:
   - id: msg_001
-    from: karo
+    from: marshal
     type: task_assigned
     content: "古いメッセージ"
     read: true
@@ -133,10 +133,10 @@ YAML
 }
 
 @test "T-HOOK-010: unread inbox + completion message blocks AND notifies" {
-    cat > "$TEST_TMP/queue/inbox/ashigaru1.yaml" << 'YAML'
+    cat > "$TEST_TMP/queue/inbox/soldier1.yaml" << 'YAML'
 messages:
   - id: msg_001
-    from: karo
+    from: marshal
     type: task_assigned
     content: "次のタスク"
     read: false

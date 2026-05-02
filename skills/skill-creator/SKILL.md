@@ -104,9 +104,9 @@ Claudeがdescriptionを引用して答える。足りない要素が見える。
 
 | カテゴリ | 用途 | 例 |
 |---------|------|-----|
-| **1. Document & Asset Creation** | 成果物生成（PDF, コード, 記事等） | shogun-seo-writer |
-| **2. Workflow Automation** | ステップバイステップの自動化 | shogun-git-release |
-| **3. MCP Enhancement** | MCPツール+ワークフロー知識 | shogun-github-reviewer |
+| **1. Document & Asset Creation** | 成果物生成（PDF, コード, 記事等） | king-seo-writer |
+| **2. Workflow Automation** | ステップバイステップの自動化 | king-git-release |
+| **3. MCP Enhancement** | MCPツール+ワークフロー知識 | king-github-reviewer |
 
 ## 5つの設計パターン
 
@@ -249,11 +249,11 @@ if [ $(wc -w < "$1") -lt 100 ]; then
 fi
 ```
 
-## 将軍システム固有ルール
+## Kingシステム固有ルール
 
-- 保存先: `~/.claude/skills/shogun-{skill-name}/`
-- スキル候補は足軽が発見 → 家老経由で将軍に報告 → 将軍が設計 → 殿が承認 → 家老が作成
-- 将軍システム連携（inbox_write, task YAML等）が必要なスキルは allowed-tools に Bash を含めよ
+- 保存先: `~/.claude/skills/king-{skill-name}/`
+- スキル候補はSoldierが発見 → Marshal経由でKingに報告 → Kingが設計 → 陛下が承認 → Marshalが作成
+- Kingシステム連携（inbox_write, task YAML等）が必要なスキルは allowed-tools に Bash を含めよ
 - north_star はフロントマターでなく**本文に記載**（フロントマターのカスタムフィールドはClaude Codeに無視される）
 
 

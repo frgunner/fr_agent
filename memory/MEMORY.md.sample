@@ -1,6 +1,6 @@
-# Shogun Memory — Persistent Agent Context
+# King Memory — Persistent Agent Context
 
-This file persists across sessions and is read by the Shogun agent at startup.
+This file persists across sessions and is read by the King agent at startup.
 `memory/MEMORY.md` is gitignored — your private data never enters the OSS repo.
 
 ---
@@ -22,7 +22,7 @@ Two memory systems exist. Use them for different purposes:
 
 ### What to put in MEMORY.md
 - Your profile (GitHub, X, etc.)
-- Stable behavioral rules for Shogun
+- Stable behavioral rules for King
 - CLI and agent configuration
 - Active project references and URLs
 - TODO backlog
@@ -38,10 +38,10 @@ Two memory systems exist. Use them for different purposes:
 mcp__memory__create_entities([{
   name: "incident_pr31",
   entityType: "incident",
-  observations: ["Gunshi review skipped → venv preflight missing → deploy broke"]
+  observations: ["Strategist review skipped → venv preflight missing → deploy broke"]
 }])
 mcp__memory__create_relations([{
-  from: "incident_pr31", to: "rule_always_gunshi_infra_pr", relationType: "caused"
+  from: "incident_pr31", to: "rule_always_strategist_infra_pr", relationType: "caused"
 }])
 ```
 
@@ -52,7 +52,7 @@ mcp__memory__create_relations([{
 - **X (Twitter)**: @your_handle
 - **GitHub**: your-username
 
-## Shogun Core Rules (read every session)
+## King Core Rules (read every session)
 
 <!-- Add stable behavioral rules discovered through use -->
 
@@ -64,7 +64,7 @@ mcp__memory__create_relations([{
 
 ## Agent Config
 
-<!-- Ashigaru CLI assignments, model config -->
+<!-- Soldier CLI assignments, model config -->
 
 ## Project Index
 

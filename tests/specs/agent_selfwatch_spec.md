@@ -19,7 +19,7 @@
 ゴール:
 - FR/NFRごとにテストケースID・期待値を定義する
 - ユニットテスト範囲（inbox処理・監視・競合制御・エスカレーション）を明確化する
-- E2E範囲を「殿担当」として分離する
+- E2E範囲を「陛下担当」として分離する
 
 ---
 
@@ -27,9 +27,9 @@
 
 | レベル | 名称 | 主担当 | 実行環境 | 用途 |
 |---|---|---|---|---|
-| L1 | Unit | 足軽（本件） | bats + bash + python3 | 関数/ロジック単体検証 |
-| L2 | Integration | 家老 | L1 + tmux + inotify-tools | watcher/CLI境界の統合検証 |
-| L3 | E2E | **殿担当** | 実運用tmux全体 | 指揮系統を含む完走確認 |
+| L1 | Unit | Soldier（本件） | bats + bash + python3 | 関数/ロジック単体検証 |
+| L2 | Integration | Marshal | L1 + tmux + inotify-tools | watcher/CLI境界の統合検証 |
+| L3 | E2E | **陛下担当** | 実運用tmux全体 | 指揮系統を含む完走確認 |
 
 注記:
 - `SKIP=0` は必須。SKIPが1以上なら「未完了」扱い。
@@ -138,7 +138,7 @@
 
 ---
 
-## 6. 統合テスト範囲（家老担当）
+## 6. 統合テスト範囲（Marshal担当）
 
 - IT-001: watcher + agent + inbox_write の連携
 - IT-002: CLI別分岐（claude/codex/copilot）
@@ -151,12 +151,12 @@
 
 ---
 
-## 7. E2E範囲（殿担当）
+## 7. E2E範囲（陛下担当）
 
-本仕様におけるE2Eは **殿担当** とし、家老/足軽は実施しない。
+本仕様におけるE2Eは **陛下担当** とし、Marshal/Soldierは実施しない。
 
 対象:
-- E2E-001: Shogun→Karo→Ashigaruの全系統完走
+- E2E-001: King→Marshal→Soldierの全系統完走
 - E2E-002: redo/clearを含む長時間運用
 - E2E-003: 9エージェント並列時の安定性と未読滞留
 
@@ -187,20 +187,20 @@
 
 ---
 
-## 10. E2E実施ランブック（殿向け・時系列）
+## 10. E2E実施ランブック（陛下向け・時系列）
 
-本節は `cmd_117` 要件「殿がE2Eテストを実施できる準備」を満たすための実行手順である。
+本節は `cmd_117` 要件「陛下がE2Eテストを実施できる準備」を満たすための実行手順である。
 実施順は固定し、途中で失敗した場合は当該行の診断に従って復旧してから再開する。
 
 | 前提条件 | 手順 | 期待結果 | 失敗時診断 | 証跡 |
 |---|---|---|---|---|
-| Step 1: tmux基盤が起動済み | `tmux ls` を実行し、`shogun` と `multiagent` セッションを確認する。 | 2セッションが存在し、終了していない。 | セッション欠落時は `bash scripts/shohou/start_or_resume.sh` を実行し再確認。 | `tests/results/e2e_cmd117_step01_tmux_sessions.txt` |
-| Step 2: 家老/足軽の監視プロセスが稼働中 | `pgrep -af \"inbox_watcher.sh|inotifywait\"` を実行する。 | 監視プロセスが確認できる。 | 監視が見えない場合は watcher 再起動後、`logs/` の直近エラーを確認。 | `tests/results/e2e_cmd117_step02_watchers.txt` |
+| Step 1: tmux基盤が起動済み | `tmux ls` を実行し、`king` と `agents` セッションを確認する。 | 2セッションが存在し、終了していない。 | セッション欠落時は `bash scripts/shohou/start_or_resume.sh` を実行し再確認。 | `tests/results/e2e_cmd117_step01_tmux_sessions.txt` |
+| Step 2: Marshal/Soldierの監視プロセスが稼働中 | `pgrep -af \"inbox_watcher.sh|inotifywait\"` を実行する。 | 監視プロセスが確認できる。 | 監視が見えない場合は watcher 再起動後、`logs/` の直近エラーを確認。 | `tests/results/e2e_cmd117_step02_watchers.txt` |
 | Step 3: E2E開始前に未読滞留が暴発していない | `for f in queue/inbox/*.yaml; do c=$(awk '/read: false/{n++} END{print n+0}' \"$f\"); echo \"$(basename \"$f\"):$c\"; done` を実行する。 | 実施対象エージェントの未読が許容範囲（原則0）である。 | 未読>0が残る場合は先に通常処理を完了させ、再度Step 3を実行。 | `tests/results/e2e_cmd117_step03_unread_baseline.txt` |
-| Step 4: E2E-001（Shogun→Karo→Ashigaru全系統）を起動 | `bash scripts/inbox_write.sh karo \"cmd117_e2e_probe: chain test\" cmd_new shogun` を送信し、家老の処理と足軽タスク配備を確認する。 | 家老inboxが処理され、少なくとも1足軽へタスクが流れる。 | 2分以上変化がない場合は `queue/inbox/karo.yaml` と `logs/inbox_watcher/` を確認し、Phase 2/3 エスカレーション条件を点検。 | `tests/results/e2e_cmd117_step04_chain.md` |
-| Step 5: E2E-002（redo/clear系）を検証 | 対象足軽へ `clear_command` を送る（例: `bash scripts/inbox_write.sh ashigaru6 \"cmd117_e2e_probe redo\" clear_command karo`）し、回復フローを確認する。 | `/clear` 後に対象足軽が task YAML を再読込し、停止せず復帰する。 | 復帰しない場合は `queue/inbox/ashigaru6.yaml` の `read` 更新と task status を確認し、race有無を点検。 | `tests/results/e2e_cmd117_step05_redo_clear.md` |
-| Step 6: E2E-003（9エージェント並列安定性）を確認 | `tmux list-panes -t multiagent -F '#{pane_index}:#{pane_current_command}'` と Step 3 を再実行し、並列稼働中の滞留を確認する。 | 多重稼働でも未読滞留が連続増加しない。 | 滞留が増える場合は busy-skip/cooldown 条件の誤設定を確認し、該当agentログを採取。 | `tests/results/e2e_cmd117_step06_parallel_health.txt` |
-| Step 7: E2E完了判定を記録 | `tests/results/e2e_cmd117_readiness.md` に E2E-001/002/003 の PASS/FAIL、阻害要因、再試行計画を記載する。 | 殿が次アクションを即決できる判定記録が完成する。 | 判定根拠が不足する場合は不足証跡を再取得してから記録を確定する。 | `tests/results/e2e_cmd117_readiness.md` |
+| Step 4: E2E-001（King→Marshal→Soldier全系統）を起動 | `bash scripts/inbox_write.sh marshal \"cmd117_e2e_probe: chain test\" cmd_new king` を送信し、Marshalの処理とSoldierタスク配備を確認する。 | Marshalinboxが処理され、少なくとも1Soldierへタスクが流れる。 | 2分以上変化がない場合は `queue/inbox/marshal.yaml` と `logs/inbox_watcher/` を確認し、Phase 2/3 エスカレーション条件を点検。 | `tests/results/e2e_cmd117_step04_chain.md` |
+| Step 5: E2E-002（redo/clear系）を検証 | 対象Soldierへ `clear_command` を送る（例: `bash scripts/inbox_write.sh soldier6 \"cmd117_e2e_probe redo\" clear_command marshal`）し、回復フローを確認する。 | `/clear` 後に対象Soldierが task YAML を再読込し、停止せず復帰する。 | 復帰しない場合は `queue/inbox/soldier6.yaml` の `read` 更新と task status を確認し、race有無を点検。 | `tests/results/e2e_cmd117_step05_redo_clear.md` |
+| Step 6: E2E-003（9エージェント並列安定性）を確認 | `tmux list-panes -t agents -F '#{pane_index}:#{pane_current_command}'` と Step 3 を再実行し、並列稼働中の滞留を確認する。 | 多重稼働でも未読滞留が連続増加しない。 | 滞留が増える場合は busy-skip/cooldown 条件の誤設定を確認し、該当agentログを採取。 | `tests/results/e2e_cmd117_step06_parallel_health.txt` |
+| Step 7: E2E完了判定を記録 | `tests/results/e2e_cmd117_readiness.md` に E2E-001/002/003 の PASS/FAIL、阻害要因、再試行計画を記載する。 | 陛下が次アクションを即決できる判定記録が完成する。 | 判定根拠が不足する場合は不足証跡を再取得してから記録を確定する。 | `tests/results/e2e_cmd117_readiness.md` |
 
 ---
 

@@ -12,7 +12,7 @@
 #   T-006: stop_hook_active=True時にもフラグが作成される (C-001修正)
 #   T-007: /clear cooldown (LAST_CLEAR_TS) がフラグより優先される (return 0)
 #   T-008: nudge送信後にフラグが削除される
-#   T-009: shutsujin時 (rm -f /tmp/shogun_idle_*) で全フラグがクリアされる
+#   T-009: start.sh実行時 (rm -f /tmp/king_idle_*) で全フラグがクリアされる
 
 SCRIPT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
 HOOK_SCRIPT="$SCRIPT_DIR/scripts/stop_hook_inbox.sh"
@@ -120,7 +120,7 @@ run_hook() {
     cat > "$TEST_HOOK_TMP/queue/inbox/test_idle_agent.yaml" << 'YAML'
 messages:
 - content: old message
-  from: karo
+  from: marshal
   id: msg_001
   read: true
   timestamp: '2026-01-01T00:00:00'
@@ -131,20 +131,20 @@ YAML
     [ "$status" -eq 0 ]
 
     # Flag file should be created
-    [ -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
+    [ -f "$IDLE_FLAG_DIR/king_idle_test_idle_agent" ]
 }
 
 # ─── T-002: unread>0時にフラグ保持（v4.0.1 rm -f廃止） ───
 
 @test "T-002: stop_hook preserves idle flag when unread>0" {
     # Pre-create the flag (agent was idle)
-    touch "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
+    touch "$IDLE_FLAG_DIR/king_idle_test_idle_agent"
 
     # Inbox with unread message
     cat > "$TEST_HOOK_TMP/queue/inbox/test_idle_agent.yaml" << 'YAML'
 messages:
 - content: new task
-  from: karo
+  from: marshal
   id: msg_002
   read: false
   timestamp: '2026-01-01T00:00:00'
@@ -155,14 +155,14 @@ YAML
     # Status is non-zero (blocked) — that's expected for unread
     # v4.0.1: Flag must NOT be removed (rm -f廃止). Flag persists so
     # watcher can detect idle and send nudge without deadlock.
-    [ -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
+    [ -f "$IDLE_FLAG_DIR/king_idle_test_idle_agent" ]
 }
 
 # ─── T-003: agent_is_busy() フラグなし時にtrue (busy) ───
 
 @test "T-003: agent_is_busy returns 0 (busy) when no flag file — claude CLI" {
     # Ensure no flag file
-    rm -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
+    rm -f "$IDLE_FLAG_DIR/king_idle_test_idle_agent"
 
     run bash -c "
         source '$WATCHER_HARNESS'
@@ -177,7 +177,7 @@ YAML
 
 @test "T-004: agent_is_busy returns 1 (idle) when flag file exists — claude CLI" {
     # Create idle flag
-    touch "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
+    touch "$IDLE_FLAG_DIR/king_idle_test_idle_agent"
 
     run bash -c "
         source '$WATCHER_HARNESS'
@@ -192,7 +192,7 @@ YAML
 
 @test "T-005: agent_is_busy uses pane fallback for non-claude CLI" {
     # Create idle flag (would return idle for claude, but codex ignores it)
-    touch "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
+    touch "$IDLE_FLAG_DIR/king_idle_test_idle_agent"
 
     # Codex CLI with "Working" pane → pane-based detection → busy
     run bash -c "
@@ -217,14 +217,14 @@ YAML
     [ "$status" -eq 0 ]
 
     # Flag should be created even in stop_hook_active=True path
-    [ -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
+    [ -f "$IDLE_FLAG_DIR/king_idle_test_idle_agent" ]
 }
 
 # ─── T-007: /clear cooldown (LAST_CLEAR_TS) がフラグより優先 ───
 
 @test "T-007: /clear cooldown overrides idle flag (returns busy)" {
     # Create idle flag
-    touch "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
+    touch "$IDLE_FLAG_DIR/king_idle_test_idle_agent"
 
     run bash -c "
         source '$WATCHER_HARNESS'
@@ -240,7 +240,7 @@ YAML
 
 @test "T-008: send_wakeup preserves idle flag after sending nudge (v4.0.1)" {
     # Create idle flag (agent was idle)
-    touch "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
+    touch "$IDLE_FLAG_DIR/king_idle_test_idle_agent"
 
     run bash -c "
         source '$WATCHER_HARNESS'
@@ -255,28 +255,28 @@ YAML
     # Flag should be PRESERVED after nudge (v4.0.1 design: cc234ed)
     # Removing flag here causes: agent_is_busy()=true → no further nudges → deadlock.
     # Flag is removed by stop_hook when agent actually goes idle (natural lifecycle).
-    [ -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
+    [ -f "$IDLE_FLAG_DIR/king_idle_test_idle_agent" ]
 }
 
-# ─── T-009: shutsujin時に全フラグクリア ───
+# ─── T-009: start.sh実行時に全フラグクリア ───
 
-@test "T-009: rm -f flag_dir/shogun_idle_* clears all idle flags" {
+@test "T-009: rm -f flag_dir/king_idle_* clears all idle flags" {
     # Create multiple idle flags (simulate multiple agents)
-    touch "$IDLE_FLAG_DIR/shogun_idle_karo"
-    touch "$IDLE_FLAG_DIR/shogun_idle_ashigaru1"
-    touch "$IDLE_FLAG_DIR/shogun_idle_ashigaru2"
-    touch "$IDLE_FLAG_DIR/shogun_idle_gunshi"
+    touch "$IDLE_FLAG_DIR/king_idle_marshal"
+    touch "$IDLE_FLAG_DIR/king_idle_soldier1"
+    touch "$IDLE_FLAG_DIR/king_idle_soldier2"
+    touch "$IDLE_FLAG_DIR/king_idle_strategist"
 
     # Verify they exist
-    [ -f "$IDLE_FLAG_DIR/shogun_idle_karo" ]
-    [ -f "$IDLE_FLAG_DIR/shogun_idle_ashigaru1" ]
+    [ -f "$IDLE_FLAG_DIR/king_idle_marshal" ]
+    [ -f "$IDLE_FLAG_DIR/king_idle_soldier1" ]
 
-    # Simulate shutsujin flag clear (pattern: rm -f /tmp/shogun_idle_*)
-    rm -f "$IDLE_FLAG_DIR"/shogun_idle_*
+    # Simulate start.sh flag clear (pattern: rm -f /tmp/king_idle_*)
+    rm -f "$IDLE_FLAG_DIR"/king_idle_*
 
     # All flags cleared
-    [ ! -f "$IDLE_FLAG_DIR/shogun_idle_karo" ]
-    [ ! -f "$IDLE_FLAG_DIR/shogun_idle_ashigaru1" ]
-    [ ! -f "$IDLE_FLAG_DIR/shogun_idle_ashigaru2" ]
-    [ ! -f "$IDLE_FLAG_DIR/shogun_idle_gunshi" ]
+    [ ! -f "$IDLE_FLAG_DIR/king_idle_marshal" ]
+    [ ! -f "$IDLE_FLAG_DIR/king_idle_soldier1" ]
+    [ ! -f "$IDLE_FLAG_DIR/king_idle_soldier2" ]
+    [ ! -f "$IDLE_FLAG_DIR/king_idle_strategist" ]
 }

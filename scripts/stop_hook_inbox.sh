@@ -5,7 +5,7 @@
 # When a Claude Code agent finishes its turn and is about to go idle,
 # this hook:
 #   1. Analyzes last_assistant_message to detect task completion/error
-#   2. Auto-notifies karo via inbox_write (background, non-blocking)
+#   2. Auto-notifies marshal via inbox_write (background, non-blocking)
 #   3. Checks the agent's inbox for unread messages
 #   4. If unread messages exist, BLOCKs the stop and feeds them back
 #
@@ -39,8 +39,8 @@ if [ -z "$AGENT_ID" ]; then
     exit 0
 fi
 
-# Shogun is the Lord's conversation pane — skip stop hook entirely
-if [ "$AGENT_ID" = "shogun" ]; then
+# King is the Lord's conversation pane — skip stop hook entirely
+if [ "$AGENT_ID" = "king" ]; then
     exit 0
 fi
 
@@ -56,12 +56,12 @@ if [ "$STOP_HOOK_ACTIVE" = "True" ]; then
     # ALWAYS create the idle flag so inbox_watcher knows the agent is idle
     # and can send nudges. Previously, removing the flag here when unread > 0
     # caused a deadlock: agent idle but watcher thinks busy → no nudge → stuck.
-    FLAG="${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}"
+    FLAG="${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}"
     touch "$FLAG"
     # stop_hook_active=True 時も inotifywait 待機（連続処理ループ対応）
     # タイムアウト(55秒)でexit 0 → ループは有限回で終了
     WATCH_TARGETS_ACTIVE=("$INBOX")
-    if [ "$AGENT_ID" = "shogun" ]; then
+    if [ "$AGENT_ID" = "king" ]; then
         WATCH_TARGETS_ACTIVE+=("$SCRIPT_DIR/dashboard.md")
     fi
     if command -v inotifywait &>/dev/null; then
@@ -78,7 +78,7 @@ if [ "$STOP_HOOK_ACTIVE" = "True" ]; then
 fi
 
 # ─── Analyze last_assistant_message (v2.1.47+) ───
-# Shogun skips karo notification (shogun doesn't report to karo)
+# King skips marshal notification (king doesn't report to marshal)
 # but still falls through to inbox check below.
 LAST_MSG=$(echo "$INPUT" | python3 -c "import sys,json; print(json.load(sys.stdin).get('last_assistant_message', ''))" 2>/dev/null || echo "")
 
@@ -96,10 +96,10 @@ if [ -n "$LAST_MSG" ]; then
         NOTIFY_CONTENT="${AGENT_ID}、エラーで停止。確認されたし。"
     fi
 
-    # Send notification to karo (background, non-blocking)
-    # Shogun doesn't report to karo — skip notification
-    if [ -n "$NOTIFY_TYPE" ] && [ "$AGENT_ID" != "shogun" ]; then
-        bash "$SCRIPT_DIR/scripts/inbox_write.sh" karo \
+    # Send notification to marshal (background, non-blocking)
+    # King doesn't report to marshal — skip notification
+    if [ -n "$NOTIFY_TYPE" ] && [ "$AGENT_ID" != "king" ]; then
+        bash "$SCRIPT_DIR/scripts/inbox_write.sh" marshal \
             "$NOTIFY_CONTENT" \
             "$NOTIFY_TYPE" "$AGENT_ID" &
     fi
@@ -115,13 +115,13 @@ fi
 # Count unread messages using grep (fast, no python dependency)
 UNREAD_COUNT=$(grep -c 'read: false' "$INBOX" 2>/dev/null || true)
 
-FLAG="${IDLE_FLAG_DIR:-/tmp}/shogun_idle_${AGENT_ID}"
+FLAG="${IDLE_FLAG_DIR:-/tmp}/king_idle_${AGENT_ID}"
 if [ "${UNREAD_COUNT:-0}" -eq 0 ]; then
     touch "$FLAG"
     # inotifywait で inbox 変更を最大55秒待機
-    # dashboard.md も監視（shogunの場合のみ）
+    # dashboard.md も監視（kingの場合のみ）
     WATCH_TARGETS=("$INBOX")
-    if [ "$AGENT_ID" = "shogun" ]; then
+    if [ "$AGENT_ID" = "king" ]; then
         WATCH_TARGETS+=("$SCRIPT_DIR/dashboard.md")
     fi
     if command -v inotifywait &>/dev/null; then
