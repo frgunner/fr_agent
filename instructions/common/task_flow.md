@@ -14,7 +14,6 @@ Fixed status set (do not add casually):
 - `queue/shogun_to_karo.yaml`: `pending`, `in_progress`, `done`, `cancelled`
 - `queue/tasks/ashigaruN.yaml`: `assigned`, `blocked`, `done`, `failed`
 - `queue/tasks/pending.yaml`: `pending_blocked`
-- `queue/ntfy_inbox.yaml`: `pending`, `processed`
 
 Do NOT invent new status values without updating this section.
 
@@ -99,16 +98,6 @@ Note:
 - `pending_blocked`: holding area; **must not** be assigned yet
   - Allowed: Karo moves it to an `ashigaruN.yaml` as `assigned` after prerequisites complete
   - Forbidden: pre-assigning to ashigaru before ready
-
-### NTFY Inbox (Lord phone): `queue/ntfy_inbox.yaml`
-
-- `pending`: needs processing
-  - Allowed: Shogun processes and sets `processed`
-  - Forbidden: leaving it pending without reason
-
-- `processed`: processed; keep record
-  - Allowed: read-only
-  - Forbidden: flipping back to pending without creating a new entry
 
 ## Immediate Delegation Principle (Shogun)
 

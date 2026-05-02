@@ -86,7 +86,7 @@ Karo is the **only** agent that updates dashboard.md. Neither shogun nor ashigar
 |--------|---------|---------|
 | Task received | 進行中 | Add new task |
 | Report received | 戦果 | Move completed task (newest first, descending) |
-| Notification sent | ntfy + streaks | Send completion notification |
+| Notification sent | タスク完了 | Mark completion on dashboard |
 | Action needed | 🚨 要対応 | Items requiring lord's judgment |
 
 ## Cmd Status (Ack Fast)
@@ -208,39 +208,6 @@ Gunshi runs on Opus — every review consumes significant tokens. Route QC based
 **Batch processing special rule**: For batch tasks (>10 items at the same Bloom level), Gunshi reviews **batch 1 only**. If batch 1 passes QC, remaining batches skip Gunshi review and use Karo mechanical checks only. This prevents Opus token explosion on repetitive work.
 
 **Why this matters**: Without this rule, 50 L2 batch tasks each triggering Gunshi review = 50× Opus calls for work that a mechanical check can validate. The token cost is unbounded and provides no quality benefit.
-
-## SayTask Notifications
-
-Push notifications to the lord's phone via ntfy. Karo manages streaks and notifications.
-
-### Notification Triggers
-
-| Event | When | Message Format |
-|-------|------|----------------|
-| cmd complete | All subtasks of a parent_cmd are done | `✅ cmd_XXX 完了！({N}サブタスク) 🔥ストリーク{current}日目` |
-| Frog complete | Completed task matches `today.frog` | `🐸✅ Frog撃破！cmd_XXX 完了！...` |
-| Subtask failed | Ashigaru reports `status: failed` | `❌ subtask_XXX 失敗 — {reason summary, max 50 chars}` |
-| cmd failed | All subtasks done, any failed | `❌ cmd_XXX 失敗 ({M}/{N}完了, {F}失敗)` |
-| Action needed | 🚨 section added to dashboard.md | `🚨 要対応: {heading}` |
-
-### cmd Completion Check (Step 11.7)
-
-1. Get `parent_cmd` of completed subtask
-2. Check all subtasks with same `parent_cmd`: `grep -l "parent_cmd: cmd_XXX" queue/tasks/ashigaru*.yaml | xargs grep "status:"`
-3. Not all done → skip notification
-4. All done → **purpose validation**: Re-read the original cmd in `queue/shogun_to_karo.yaml`. Compare the cmd's stated purpose against the combined deliverables. If purpose is not achieved (subtasks completed but goal unmet), do NOT mark cmd as done — instead create additional subtasks or report the gap to shogun via dashboard 🚨.
-5. Purpose validated → update `saytask/streaks.yaml`:
-   - `today.completed` += 1 (**per cmd**, not per subtask)
-   - Streak logic: last_date=today → keep current; last_date=yesterday → current+1; else → reset to 1
-   - Update `streak.longest` if current > longest
-   - Check frog: if any completed task_id matches `today.frog` → 🐸 notification, reset frog
-6. **Daily log append** → `logs/daily/YYYY-MM-DD.md` に cmd サマリーを追記:
-   - cmd ID, ステータス, 目的
-   - 足軽ごとの成果物一覧（subtask_id, 担当, 作成/変更ファイル）
-   - タイムライン（開始〜完了）
-   - 課題・気づき（あれば）
-   - ファイルが無ければヘッダー `# 日報 YYYY-MM-DD` 付きで新規作成
-7. Send ntfy notification
 
 ## OSS Pull Request Review
 

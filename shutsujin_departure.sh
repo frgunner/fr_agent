@@ -121,7 +121,6 @@ OPEN_TERMINAL=false
 CLEAN_MODE=false
 KESSEN_MODE=false
 SHOGUN_NO_THINKING=false
-SILENT_MODE=false
 SHELL_OVERRIDE=""
 # Permission flag (default: dangerously-skip-permissions for backward compat)
 PERMISSION_FLAG="--dangerously-skip-permissions"
@@ -161,10 +160,6 @@ while [[ $# -gt 0 ]]; do
                 exit 1
             fi
             ;;
-        -S|--silent)
-            SILENT_MODE=true
-            shift
-            ;;
         -shell|--shell)
             if [[ -n "$2" && "$2" != -* ]]; then
                 SHELL_OVERRIDE="$2"
@@ -191,8 +186,6 @@ while [[ $# -gt 0 ]]; do
             echo "                      未指定時は config/settings.yaml の設定を使用"
             echo "  --auto-mode-on      Claude を --permission-mode auto-approved で起動"
             echo "  --permission-mode M Claude の permission mode を明示指定"
-            echo "  -S, --silent        サイレントモード（足軽の戦国echo表示を無効化・API節約）"
-            echo "                      未指定時はshoutモード（タスク完了時に戦国風echo表示）"
             echo "  -h, --help          このヘルプを表示"
             echo ""
             echo "例:"
@@ -218,10 +211,6 @@ while [[ $# -gt 0 ]]; do
             echo "陣形:"
             echo "  平時の陣（デフォルト）: 足軽1-7=Sonnet, 軍師=Opus"
             echo "  決戦の陣（--kessen）:   全足軽=Opus, 軍師=Opus"
-            echo ""
-            echo "表示モード:"
-            echo "  shout（デフォルト）:  タスク完了時に戦国風echo表示"
-            echo "  silent（--silent）:   echo表示なし（API節約）"
             echo ""
             echo "エイリアス:"
             echo "  csst  → cd $HOME/multi-agent-shogun && ./shutsujin_departure.sh"
@@ -419,9 +408,6 @@ status: idle
 result: null
 EOF
 
-    # ntfy inbox リセット
-    echo "inbox:" > ./queue/ntfy_inbox.yaml
-
     # agent inbox リセット
     for agent in shogun karo $_ASHIGARU_IDS_STR gunshi; do
         echo "messages:" > "./queue/inbox/${agent}.yaml"
@@ -571,13 +557,6 @@ if ! tmux new-session -d -s multiagent -n "agents" 2>/dev/null; then
     exit 1
 fi
 
-# DISPLAY_MODE: shout (default) or silent (--silent flag)
-if [ "$SILENT_MODE" = true ]; then
-    tmux set-environment -t multiagent DISPLAY_MODE "silent"
-    echo "  📢 表示モード: サイレント（echo表示なし）"
-else
-    tmux set-environment -t multiagent DISPLAY_MODE "shout"
-fi
 
 # 3x3グリッド作成（合計9ペイン）
 # ペイン番号は pane-base-index に依存（0 または 1）
@@ -900,8 +879,7 @@ NINJA_EOF
     pkill -f "fswatch.*queue/inbox" 2>/dev/null || true
     sleep 1
 
-    # 将軍のwatcher（ntfy受信の自動起床に必要）
-    # 安全モード: phase2/phase3エスカレーションは無効、timeout周期処理も無効（event-drivenのみ）
+    # 将軍のwatcher（安全モード: phase2/phase3エスカレーションは無効、timeout周期処理も無効）
     _shogun_watcher_cli=$(tmux show-options -p -t "shogun:main" -v @agent_cli 2>/dev/null || echo "claude")
     nohup env ASW_DISABLE_ESCALATION=1 ASW_PROCESS_TIMEOUT=0 ASW_DISABLE_NORMAL_NUDGE=0 \
         bash "$SCRIPT_DIR/scripts/inbox_watcher.sh" shogun "shogun:main" "$_shogun_watcher_cli" \
@@ -938,78 +916,6 @@ NINJA_EOF
     echo ""
 fi
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# STEP 6.7.5: ntfy_inbox 古メッセージ退避（7日より前のprocessed分をアーカイブ）
-# ═══════════════════════════════════════════════════════════════════════════════
-if [ -f ./queue/ntfy_inbox.yaml ]; then
-    _archive_result=$(python3 -c "
-import yaml, sys
-from datetime import datetime, timedelta, timezone
-
-INBOX = './queue/ntfy_inbox.yaml'
-ARCHIVE = './queue/ntfy_inbox_archive.yaml'
-DAYS = 7
-
-with open(INBOX) as f:
-    data = yaml.safe_load(f) or {}
-
-entries = data.get('inbox', []) or []
-if not entries:
-    sys.exit(0)
-
-cutoff = datetime.now(timezone(timedelta(hours=9))) - timedelta(days=DAYS)
-recent, old = [], []
-
-for e in entries:
-    ts = e.get('timestamp', '')
-    try:
-        dt = datetime.fromisoformat(str(ts))
-        if dt < cutoff and e.get('status') == 'processed':
-            old.append(e)
-        else:
-            recent.append(e)
-    except Exception:
-        recent.append(e)
-
-if not old:
-    sys.exit(0)
-
-# Append to archive
-try:
-    with open(ARCHIVE) as f:
-        archive = yaml.safe_load(f) or {}
-except FileNotFoundError:
-    archive = {}
-archive_entries = archive.get('inbox', []) or []
-archive_entries.extend(old)
-with open(ARCHIVE, 'w') as f:
-    yaml.dump({'inbox': archive_entries}, f, allow_unicode=True, default_flow_style=False)
-
-# Write back recent only
-with open(INBOX, 'w') as f:
-    yaml.dump({'inbox': recent}, f, allow_unicode=True, default_flow_style=False)
-
-print(f'{len(old)}件退避 {len(recent)}件保持')
-" 2>/dev/null) || true
-    if [ -n "$_archive_result" ]; then
-        log_info "📱 ntfy_inbox整理: $_archive_result → ntfy_inbox_archive.yaml"
-    fi
-fi
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# STEP 6.8: ntfy入力リスナー起動
-# ═══════════════════════════════════════════════════════════════════════════════
-NTFY_TOPIC=$(grep 'ntfy_topic:' ./config/settings.yaml 2>/dev/null | awk '{print $2}' | tr -d '"')
-if [ -n "$NTFY_TOPIC" ]; then
-    pkill -f "ntfy_listener.sh" 2>/dev/null || true
-    [ ! -f ./queue/ntfy_inbox.yaml ] && echo "inbox:" > ./queue/ntfy_inbox.yaml
-    nohup bash "$SCRIPT_DIR/scripts/ntfy_listener.sh" &>/dev/null &
-    disown
-    log_info "📱 ntfy入力リスナー起動 (topic: $NTFY_TOPIC)"
-else
-    log_info "📱 ntfy未設定のためリスナーはスキップ"
-fi
-echo ""
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # STEP 7: 環境確認・完了メッセージ
