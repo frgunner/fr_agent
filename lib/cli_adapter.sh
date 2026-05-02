@@ -1177,6 +1177,6 @@ except Exception:
     if [[ -n "$result" ]]; then
         echo "$result"
     else
-        echo "soldier1 soldier2 soldier3 soldier4 soldier5 soldier6 soldier7"
+        echo "soldier1 soldier2 soldier3"
     fi
 }

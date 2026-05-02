@@ -66,7 +66,7 @@ fi
 if [ "$CLI_ADAPTER_LOADED" = true ]; then
     _SOLDIER_IDS_STR=$(get_soldier_ids)
 else
-    _SOLDIER_IDS_STR="soldier1 soldier2 soldier3 soldier4 soldier5 soldier6 soldier7"
+    _SOLDIER_IDS_STR="soldier1 soldier2 soldier3"
 fi
 _SOLDIER_COUNT=$(echo "$_SOLDIER_IDS_STR" | wc -w | tr -d ' ')
 
@@ -492,46 +492,70 @@ echo ""
 PANE_BASE=$(tmux show-options -gv pane-base-index 2>/dev/null || echo 0)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# STEP 5.1: agents セッション作成（9ペイン：marshal + soldier1-8）
+# STEP 5.1: agents セッション作成（T字5ペイン：marshal / soldier1-3 / strategist）
 # ═══════════════════════════════════════════════════════════════════════════════
-log_war "⚔️ Marshal・Soldier・Strategistの陣を構築中（9名配備）..."
+log_war "🪖 Marshal・Soldier・Strategistのセッションを構築中（5ペイン T字）..."
 
 # 最初のペイン作成
 if ! tmux new-session -d -s agents -n "agents" 2>/dev/null; then
     echo ""
     echo "  ╔════════════════════════════════════════════════════════════╗"
-    echo "  ║  [ERROR] Failed to create tmux session 'agents'      ║"
-    echo "  ║  tmux セッション 'agents' の作成に失敗しました       ║"
+    echo "  ║  [ERROR] Failed to create tmux session 'agents'          ║"
+    echo "  ║  tmux セッション 'agents' の作成に失敗しました           ║"
     echo "  ╠════════════════════════════════════════════════════════════╣"
     echo "  ║  An existing session may be running.                     ║"
     echo "  ║  既存セッションが残っている可能性があります              ║"
     echo "  ║                                                          ║"
     echo "  ║  Check: tmux ls                                          ║"
-    echo "  ║  Kill:  tmux kill-session -t agents                  ║"
+    echo "  ║  Kill:  tmux kill-session -t agents                      ║"
     echo "  ╚════════════════════════════════════════════════════════════╝"
     echo ""
     exit 1
 fi
 
+# T字レイアウト（5ペイン）:
+#   pane 0: marshal   (上段 全幅)
+#   pane 1: soldier1  (中段 1/3)
+#   pane 2: soldier2  (中段 1/3)
+#   pane 3: soldier3  (中段 1/3)
+#   pane 4: strategist(下段 全幅)
+#
+# 構築手順:
+#   1. pane0 (marshal) が初期ペイン
+#   2. pane0 を垂直分割 → pane1 (soldier行の左)
+#   3. pane1 を水平分割 × 2 → pane2, pane3
+#   4. pane1 を垂直分割 → pane4 (strategist)
 
-# 3x3グリッド作成（合計9ペイン）
-# ペイン番号は pane-base-index に依存（0 または 1）
-# 最初に3列に分割
-tmux split-window -h -t "agents:agents"
-tmux split-window -h -t "agents:agents"
+# T字レイアウト構築:
+#   pane0: marshal    (上段 全幅)
+#   pane1: soldier1   (中段 左)
+#   pane2: soldier2   (中段 中)
+#   pane3: soldier3   (中段 右)
+#   pane4: strategist (下段 全幅)
+#
+# 手順:
+#   1. pane0(marshal) を垂直分割 → 上段(marshal) + 下半分(pane1)
+#   2. pane1 を垂直分割 → 中段(pane1) + 下段(pane2=strategist)
+#   3. pane1 を水平 × 2 分割 → soldier1/2/3
 
-# 各列を3行に分割
-tmux select-pane -t "agents:agents.${PANE_BASE}"
-tmux split-window -v
-tmux split-window -v
+# Step 1: marshal / 残り(中+下) に分割
+tmux split-window -v -l "67%" -t "agents:agents.${PANE_BASE}"
+# pane0=marshal(上33%), pane1=残り(下67%)
 
-tmux select-pane -t "agents:agents.$((PANE_BASE+3))"
-tmux split-window -v
-tmux split-window -v
+# Step 2: 残り(pane1) を 中段(soldier行) / 下段(strategist) に分割
+tmux split-window -v -l "40%" -t "agents:agents.$((PANE_BASE+1))"
+# pane0=marshal, pane1=soldier行(上60%), pane2=strategist(下40%)
 
-tmux select-pane -t "agents:agents.$((PANE_BASE+6))"
-tmux split-window -v
-tmux split-window -v
+# Step 3: soldier行(pane1) を 3列均等に分割
+tmux split-window -h -t "agents:agents.$((PANE_BASE+1))"
+# pane0=marshal, pane1=soldier1(左50%), pane2=soldier2(右50%), pane3=strategist
+tmux split-window -h -t "agents:agents.$((PANE_BASE+1))"
+# pane0=marshal, pane1=soldier1, pane2=soldier2_or_3, pane3=..., pane4=strategist
+# → even-horizontal で soldier 行だけ均等化 (PANE_BASE+1 〜 PANE_BASE+3)
+# tmux は split 後に兄弟ペインを再番号付けするため、最終的なペイン番号は:
+#   PANE_BASE+0=marshal, PANE_BASE+1=soldier1, PANE_BASE+2=soldier2,
+#   PANE_BASE+3=soldier3, PANE_BASE+4=strategist (pane-base-index=0 の場合)
+# ※ pane-base-index=1 環境では +1 ずれる（PANE_BASE が補正済み）
 
 # ペインラベル・エージェントID・色設定 — settings.yaml から動的に構築
 PANE_LABELS=("marshal")
@@ -892,17 +916,14 @@ echo "     ┌──────────────────────
 echo "     │  Pane 0: King (KING)      │  ← 総大将・プロジェクト統括"
 echo "     └─────────────────────────────┘"
 echo ""
-echo "     【agentsセッション】Marshal・Soldier・Strategistの陣（3x3 = 9ペイン）"
-echo "     ┌─────────┬─────────┬─────────┐"
-echo "     │  marshal   │soldier3│soldier6│"
-echo "     │  (Marshal) │ (Soldier3) │ (Soldier6) │"
-echo "     ├─────────┼─────────┼─────────┤"
-echo "     │soldier1│soldier4│soldier7│"
-echo "     │ (Soldier1) │ (Soldier4) │ (Soldier7) │"
-echo "     ├─────────┼─────────┼─────────┤"
-echo "     │soldier2│soldier5│ strategist  │"
-echo "     │ (Soldier2) │ (Soldier5) │ (Strategist)  │"
-echo "     └─────────┴─────────┴─────────┘"
+echo "     【agentsセッション】Marshal・Soldier・Strategistの陣（T字 = 5ペイン）"
+echo "     ┌──────────────────────────────────┐"
+echo "     │          marshal (元帥)           │"
+echo "     ├──────────┬──────────┬─────────────┤"
+echo "     │ soldier1 │ soldier2 │   soldier3  │"
+echo "     ├──────────┴──────────┴─────────────┤"
+echo "     │         strategist (参謀)          │"
+echo "     └──────────────────────────────────┘"
 echo ""
 
 echo ""

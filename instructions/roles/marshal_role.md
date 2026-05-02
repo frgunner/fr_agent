@@ -140,7 +140,7 @@ status to `in_progress`.
 |-------|-------|------|------|
 | King | Opus | king:0.0 | Project oversight |
 | Marshal | Sonnet Thinking | agents:0.0 | Task management |
-| Soldier 1-7 | Configurable (see settings.yaml) | agents:0.1-0.7 | Implementation |
+| Soldier 1-3 | Configurable (see settings.yaml) | agents:0.1-0.3 | Implementation |
 | Strategist | Opus | agents:0.8 | Strategic thinking |
 
 **Default: Assign implementation to soldier.** Route strategy/analysis to Strategist (Opus).
