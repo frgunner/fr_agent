@@ -416,12 +416,37 @@ else
 fi
 
 # ============================================================
-# STEP 5: GitHub Copilot CLI チェック（Phase 4 で設定予定）
+# STEP 5: GitHub Copilot CLI チェック
 # ============================================================
 log_step "STEP 5: GitHub Copilot CLI チェック"
-log_info "GitHub Copilot CLI の設定は Phase 4 で実施します"
-log_info "現在は手動で認証済みであることを確認してください: gh auth status"
-RESULTS+=("Copilot CLI: Phase 4 で設定予定")
+
+COPILOT_INSTALLED=false
+
+if command -v copilot &>/dev/null; then
+    COPILOT_VER="$(copilot --version 2>/dev/null || echo 'unknown')"
+    log_success "GitHub Copilot CLI インストール済み: $COPILOT_VER"
+    COPILOT_INSTALLED=true
+
+    # 認証確認（copilot auth status は exit 0 でも未認証の場合あり）
+    if copilot auth status &>/dev/null 2>&1; then
+        log_success "Copilot CLI: 認証済み"
+        RESULTS+=("Copilot CLI: OK (インストール済み・認証済み)")
+    else
+        log_warn "Copilot CLI はインストール済みですが未認証です"
+        log_info "  認証: copilot auth login"
+        RESULTS+=("Copilot CLI: 要認証 (copilot auth login を実行してください)")
+        HAS_ERROR=true
+    fi
+else
+    log_warn "GitHub Copilot CLI が見つかりません"
+    log_info "  インストール方法 (いずれか):"
+    log_info "    Ubuntu/WSL2: curl -fsSL https://aka.ms/install-copilot-cli | bash"
+    log_info "    npm:         npm install -g @github/copilot"
+    log_info "    macOS:       brew install copilot-cli"
+    log_info "  インストール後: copilot auth login"
+    RESULTS+=("Copilot CLI: 未インストール (上記の方法でインストールしてください)")
+    HAS_ERROR=true
+fi
 
 # ============================================================
 # STEP 6: ディレクトリ構造作成
@@ -775,26 +800,42 @@ fi
 # ============================================================
 log_step "STEP 11: Memory MCP セットアップ"
 
-if command -v claude &> /dev/null; then
-    # Memory MCP が既に設定済みか確認
-    if claude mcp list 2>/dev/null | grep -q "memory"; then
-        log_info "Memory MCP は既に設定済みです"
-        RESULTS+=("Memory MCP: OK (設定済み)")
-    else
-        log_info "Memory MCP を設定中..."
-        if claude mcp add memory \
-            -e MEMORY_FILE_PATH="$SCRIPT_DIR/memory/king_memory.jsonl" \
-            -- npx -y @modelcontextprotocol/server-memory 2>/dev/null; then
-            log_success "Memory MCP 設定完了"
-            RESULTS+=("Memory MCP: 設定完了")
-        else
-            log_warn "Memory MCP の設定に失敗しました（手動で設定可能）"
-            RESULTS+=("Memory MCP: 設定失敗 (手動設定可能)")
-        fi
-    fi
+# Copilot CLI は claude mcp add が使えないため、VS Code 設定ベースで対応
+# 優先順: .vscode/mcp.json → settings.yaml フォールバック（ファイル運用）
+
+VSCODE_MCP_FILE="$SCRIPT_DIR/.vscode/mcp.json"
+MEMORY_FILE="$SCRIPT_DIR/memory/king_memory.jsonl"
+
+if [ -f "$VSCODE_MCP_FILE" ] && grep -q "memory" "$VSCODE_MCP_FILE" 2>/dev/null; then
+    log_info "Memory MCP は .vscode/mcp.json に設定済みです"
+    RESULTS+=("Memory MCP: OK (.vscode/mcp.json 設定済み)")
 else
-    log_warn "claude コマンドが見つからないため Memory MCP 設定をスキップ"
-    RESULTS+=("Memory MCP: スキップ (claude未インストール)")
+    log_info "Memory MCP を .vscode/mcp.json に設定中..."
+    mkdir -p "$SCRIPT_DIR/.vscode"
+
+    # 既存の mcp.json をマージせず、新規書き込み（存在しない場合のみ）
+    if [ ! -f "$VSCODE_MCP_FILE" ]; then
+        cat > "$VSCODE_MCP_FILE" << EOF
+{
+  "servers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {
+        "MEMORY_FILE_PATH": "$MEMORY_FILE"
+      }
+    }
+  }
+}
+EOF
+        log_success "Memory MCP 設定完了 (.vscode/mcp.json)"
+        RESULTS+=("Memory MCP: 設定完了 (.vscode/mcp.json)")
+    else
+        log_warn ".vscode/mcp.json は存在しますが memory エントリがありません"
+        log_info "  手動で追加してください: $VSCODE_MCP_FILE"
+        log_info "  サンプル: memory/MEMORY.md.sample を参照"
+        RESULTS+=("Memory MCP: 要手動設定 (.vscode/mcp.json を確認)")
+    fi
 fi
 
 # ============================================================
@@ -841,17 +882,15 @@ echo ""
 echo "  STEP 0: PATHの反映（このシェルにインストール結果を反映）"
 echo "     source ~/.bashrc"
 echo ""
-echo "  STEP A: OAuth認証 + Bypass Permissions の承認（1コマンドで完了）"
-echo "     claude --dangerously-skip-permissions"
+echo "  STEP A: GitHub Copilot CLI 認証"
+echo "     copilot auth login"
 echo ""
-echo "     1. ブラウザが開く → Anthropicアカウントでログイン → CLIに戻る"
+echo "     1. ブラウザが開く → GitHubアカウントでログイン → CLIに戻る"
 echo "        ※ WSLでブラウザが開かない場合は、表示されるURLをWindows側の"
 echo "          ブラウザに手動で貼り付けてください"
-echo "     2. Bypass Permissions の承認画面が表示される"
-echo "        → 「Yes, I accept」を選択（↓キーで2を選んでEnter）"
-echo "     3. /exit で退出"
+echo "     2. /exit で退出"
 echo ""
-echo "     ※ 一度承認すれば ~/.claude/ に保存され、以降は不要です"
+echo "     ※ 一度認証すれば ~/.config/copilot/ に保存され、以降は不要です"
 echo ""
 echo "  ────────────────────────────────────────────────────────────────"
 echo ""
@@ -859,7 +898,7 @@ echo "  start（全エージェント起動）:"
 echo "     ./start.sh"
 echo ""
 echo "  オプション:"
-echo "     ./start.sh -s            # セットアップのみ（Claude手動起動）"
+echo "     ./start.sh -s            # セットアップのみ（Copilot手動起動）"
 echo "     ./start.sh -t            # Windows Terminalタブ展開"
 echo "     ./start.sh -shell bash   # bash用プロンプトで起動"
 echo "     ./start.sh -shell zsh    # zsh用プロンプトで起動"

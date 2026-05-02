@@ -69,6 +69,7 @@
 
 # Config (sample files only, no secrets)
 !config/
+!config/settings.yaml
 !config/ntfy_auth.env.sample
 
 # Templates

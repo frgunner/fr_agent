@@ -105,7 +105,7 @@ git merge main                # or cherry-pick で部分取り込み
 | Phase 1: 不要機能削除 | ✅ 完了 (5760cc6) | SayTask / ntfy / Android / シャウト / Claude 専用機構の削除 |
 | Phase 2: 命名リネーム | ✅ 完了 (82b0bf1 → merged 61ba441) | 全用語を king/marshal/soldier/strategist に統一、`personal/main` へマージ済 |
 | Phase 3: 構成変更（9→6） | ✅ 完了 | エージェント削減（9→6）、tmux T 字 5 ペインレイアウト適用 |
-| Phase 4: Copilot 主体最適化 | 未着手 | Copilot CLI 統合、MCP 接続、ASW Phase 1 設定 |
+| Phase 4: Copilot 主体最適化 | ✅ 完了 | Copilot CLI 統合、MCP 接続、ASW Phase 1 設定 |
 | Phase 5: 業務埋め込み | 未着手 | 指示書注入、projects.yaml 設定 |
 | Phase 6: 検証 | 未着手 | E2E 動作確認、Memory 永続化検証、メタファ残存ゼロチェック |
 
@@ -120,6 +120,27 @@ $ git branch
 * personal/main
   main
 ```
+
+---
+
+### Phase 4 完了記録（2026-05-02）
+
+**ブランチ**: `feat/copilot` → `personal/main` へマージ予定
+
+#### 変更概要
+- `config/settings.yaml` 新規作成: 全 6 エージェント `cli: copilot`、`asw_phase: 1` を明示
+- `lib/cli_adapter.sh`:
+  - `build_cli_command()`: copilot にモデルフラグ（`--model`）追加
+  - `get_instruction_file()`: copilot の指示書を `instructions/generated/copilot-{role}.md` に変更
+  - `validate_cli_availability()`: copilot のインストール手順を Ubuntu/WSL2 対応に更新
+  - `get_startup_prompt()`: copilot にも Session Start 起動プロンプトを追加（codex と共通化）
+- `first_setup.sh`:
+  - STEP 5: Copilot CLI のインストール確認・認証指示を実装（プレースホルダから実側に）
+  - STEP 11: Memory MCP 設定を `claude mcp add` から `.vscode/mcp.json` 方式に変更
+  - 「次のステップ」案内を Copilot 認証手順に変更（`copilot auth login`）
+- `scripts/inbox_watcher.sh`:
+  - `ASW_PHASE` デフォルトを 2 → 1 に変更（Copilot は Stop hook 非対応）
+  - copilot `/clear` 再起動を `build_cli_command()` 経由に変更（settings.yaml のモデル設定を反映）
 
 ---
 
