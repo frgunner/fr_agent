@@ -678,7 +678,11 @@ with open(f,'w') as fh: yaml.safe_dump(d, fh, default_flow_style=False, allow_un
     # Codex等の初期プロンプト付加（サジェストUI停止問題対策）
     _startup_prompt=$(get_startup_prompt "marshal" 2>/dev/null)
     if [[ -n "$_startup_prompt" ]]; then
-        _marshal_cmd="$_marshal_cmd \"$_startup_prompt\""
+        if [[ "$_marshal_cli_type" == "copilot" ]]; then
+            _marshal_cmd="$_marshal_cmd -i \"$_startup_prompt\""
+        else
+            _marshal_cmd="$_marshal_cmd \"$_startup_prompt\""
+        fi
     fi
     tmux set-option -p -t "agents:agents.${p}" @agent_cli "$_marshal_cli_type"
     tmux send-keys -t "agents:agents.${p}" "$_marshal_cmd"
@@ -704,7 +708,11 @@ with open(f,'w') as fh: yaml.safe_dump(d, fh, default_flow_style=False, allow_un
             # Codex等の初期プロンプト付加（サジェストUI停止問題対策）
             _startup_prompt=$(get_startup_prompt "soldier${i}" 2>/dev/null)
             if [[ -n "$_startup_prompt" ]]; then
-                _ashi_cmd="$_ashi_cmd \"$_startup_prompt\""
+                if [[ "$_ashi_cli_type" == "copilot" ]]; then
+                    _ashi_cmd="$_ashi_cmd -i \"$_startup_prompt\""
+                else
+                    _ashi_cmd="$_ashi_cmd \"$_startup_prompt\""
+                fi
             fi
             tmux set-option -p -t "agents:agents.${p}" @agent_cli "$_ashi_cli_type"
             tmux send-keys -t "agents:agents.${p}" "$_ashi_cmd"
@@ -724,7 +732,11 @@ with open(f,'w') as fh: yaml.safe_dump(d, fh, default_flow_style=False, allow_un
             # Codex等の初期プロンプト付加（サジェストUI停止問題対策）
             _startup_prompt=$(get_startup_prompt "soldier${i}" 2>/dev/null)
             if [[ -n "$_startup_prompt" ]]; then
-                _ashi_cmd="$_ashi_cmd \"$_startup_prompt\""
+                if [[ "$_ashi_cli_type" == "copilot" ]]; then
+                    _ashi_cmd="$_ashi_cmd -i \"$_startup_prompt\""
+                else
+                    _ashi_cmd="$_ashi_cmd \"$_startup_prompt\""
+                fi
             fi
             tmux set-option -p -t "agents:agents.${p}" @agent_cli "$_ashi_cli_type"
             tmux send-keys -t "agents:agents.${p}" "$_ashi_cmd"
@@ -744,7 +756,11 @@ with open(f,'w') as fh: yaml.safe_dump(d, fh, default_flow_style=False, allow_un
     # Codex等の初期プロンプト付加（サジェストUI停止問題対策）
     _startup_prompt=$(get_startup_prompt "strategist" 2>/dev/null)
     if [[ -n "$_startup_prompt" ]]; then
-        _strategist_cmd="$_strategist_cmd \"$_startup_prompt\""
+        if [[ "$_strategist_cli_type" == "copilot" ]]; then
+            _strategist_cmd="$_strategist_cmd -i \"$_startup_prompt\""
+        else
+            _strategist_cmd="$_strategist_cmd \"$_startup_prompt\""
+        fi
     fi
     tmux set-option -p -t "agents:agents.${p}" @agent_cli "$_strategist_cli_type"
     tmux send-keys -t "agents:agents.${p}" "$_strategist_cmd"
