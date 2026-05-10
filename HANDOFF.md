@@ -343,7 +343,7 @@ shutsujin_departure.sh → start.sh
 - **Stop hook 非対応**: ASW Phase 2/3 は使えない、Phase 1 固定で運用
 - **MCP 対応状況**: Memory MCP サーバを公式に追加できるか要確認
   - 不可なら代替案: ファイル運用 (`memory/notes.md`) + 起動時に指示書経由で読込
-- **`--dangerously-skip-permissions` 相当**: Copilot にあるか要確認、ない場合は権限プロンプト対応が必要
+- **`--dangerously-skip-permissions` 相当**: `copilot --yolo` で対応済み（`lib/cli_adapter.sh` L178）
 
 ### 5-2. 並列実行レートリミット
 
