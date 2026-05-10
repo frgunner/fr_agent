@@ -341,8 +341,9 @@ shutsujin_departure.sh → start.sh
 ### 5-1. Copilot CLI の機能制約
 
 - **Stop hook 非対応**: ASW Phase 2/3 は使えない、Phase 1 固定で運用
-- **MCP 対応状況**: Memory MCP サーバを公式に追加できるか要確認
-  - 不可なら代替案: ファイル運用 (`memory/notes.md`) + 起動時に指示書経由で読込
+- **MCP 対応状況**: Copilot CLI は `mcp.json` 設定不可（Claude Code 専用機能）
+  - 代替済み: `memory/MEMORY.md` を startup prompt 注入で自動読込（`start.sh`）
+  - Memory MCP (graph) は marshal/strategist が `mcp__memory__read_graph` で利用中
 - **`--dangerously-skip-permissions` 相当**: `copilot --yolo` で対応済み（`lib/cli_adapter.sh` L178）
 
 ### 5-2. 並列実行レートリミット
