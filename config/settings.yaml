@@ -22,13 +22,13 @@ cli:
   # デフォルト CLI（全エージェントのフォールバック）
   default: copilot
   # デフォルトモデル（エージェント別 model 未設定時のフォールバック）
-  default_model: claude-sonnet-4-6
+  default_model: claude-sonnet-4.6
 
   # エージェント別 CLI 設定
   agents:
     king:
       type: copilot
-      # model: claude-opus-4-5  # King だけ opus にする場合はここを有効化
+      # model: claude-opus-4.5  # King だけ opus にする場合はここを有効化
     marshal:
       type: copilot
     soldier1:

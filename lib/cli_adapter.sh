@@ -64,6 +64,116 @@ _cli_adapter_is_valid_cli() {
     return 1
 }
 
+# _cli_adapter_get_default_model agent_id cli_type
+# CLI種別ごとの安全な既定モデルを返す
+_cli_adapter_get_default_model() {
+    local agent_id="$1"
+    local cli_type="$2"
+
+    case "$cli_type" in
+        kimi)
+            echo "k2.5"
+            ;;
+        codex)
+            echo "gpt-5.3-codex"
+            ;;
+        copilot)
+            echo "claude-sonnet-4.6"
+            ;;
+        *)
+            case "$agent_id" in
+                king|strategist) echo "opus" ;;
+                marshal|soldier*) echo "sonnet" ;;
+                *) echo "sonnet" ;;
+            esac
+            ;;
+    esac
+}
+
+# _cli_adapter_get_alternate_model_name model_name
+# Claude系の legacy/hotfix 表記ゆれを相互変換する
+_cli_adapter_get_alternate_model_name() {
+    local model_name="$1"
+
+    case "$model_name" in
+        claude-sonnet-4-6) echo "claude-sonnet-4.6" ;;
+        claude-sonnet-4.6) echo "claude-sonnet-4-6" ;;
+        claude-opus-4-6) echo "claude-opus-4.6" ;;
+        claude-opus-4.6) echo "claude-opus-4-6" ;;
+        claude-sonnet-4-5) echo "claude-sonnet-4.5" ;;
+        claude-sonnet-4.5) echo "claude-sonnet-4-5" ;;
+        claude-opus-4-5) echo "claude-opus-4.5" ;;
+        claude-opus-4.5) echo "claude-opus-4-5" ;;
+        claude-haiku-4-5) echo "claude-haiku-4.5" ;;
+        claude-haiku-4.5) echo "claude-haiku-4-5" ;;
+        *)
+            echo ""
+            ;;
+    esac
+}
+
+# _cli_adapter_normalize_model_for_cli model_name cli_type
+# CLIに渡す直前のモデル名を正しい表記へ正規化する
+_cli_adapter_normalize_model_for_cli() {
+    local model_name="$1"
+    local cli_type="$2"
+
+    if [[ -z "$model_name" ]]; then
+        echo ""
+        return 0
+    fi
+
+    case "$model_name" in
+        claude-sonnet-4-6) model_name="claude-sonnet-4.6" ;;
+        claude-opus-4-6) model_name="claude-opus-4.6" ;;
+        claude-sonnet-4-5) model_name="claude-sonnet-4.5" ;;
+        claude-opus-4-5) model_name="claude-opus-4.5" ;;
+        claude-haiku-4-5) model_name="claude-haiku-4.5" ;;
+    esac
+
+    if [[ "$cli_type" == "copilot" ]]; then
+        case "$model_name" in
+            sonnet) model_name="claude-sonnet-4.6" ;;
+            opus) model_name="claude-opus-4.5" ;;
+            haiku) model_name="claude-haiku-4.5" ;;
+        esac
+    fi
+
+    echo "$model_name"
+}
+
+# _cli_adapter_infer_cli_type_from_model model_name [current_cli_type]
+# モデル名からCLI種別を推定する。Claude系は現在CLIを尊重し、曖昧時はCopilotを優先する。
+_cli_adapter_infer_cli_type_from_model() {
+    local model_name="$1"
+    local current_cli_type="${2:-}"
+    local normalized_model_name
+
+    normalized_model_name=$(_cli_adapter_normalize_model_for_cli "$model_name" "$current_cli_type")
+
+    case "$normalized_model_name" in
+        gpt-5.3-codex*|gpt-5-codex*)
+            echo "codex"
+            ;;
+        k2.5|kimi*)
+            echo "kimi"
+            ;;
+        claude-*)
+            case "$current_cli_type" in
+                copilot|claude)
+                    echo "$current_cli_type"
+                    ;;
+                *)
+                    echo "copilot"
+                    ;;
+            esac
+            ;;
+        *)
+            echo "$current_cli_type"
+            ;;
+    esac
+}
+
 # --- 公開API ---
 
 # get_cli_type(agent_id)
@@ -145,6 +255,8 @@ build_cli_command() {
     cli_type=$(get_cli_type "$agent_id")
     local model
     model=$(get_agent_model "$agent_id")
+    local resolved_model
+    resolved_model=$(_cli_adapter_normalize_model_for_cli "$model" "$cli_type")
     local thinking
     thinking=$(_cli_adapter_read_yaml "cli.agents.${agent_id}.thinking" "")
     local permission_flag="${PERMISSION_FLAG:---dangerously-skip-permissions}"
@@ -160,31 +272,31 @@ build_cli_command() {
     case "$cli_type" in
         claude)
             local cmd="claude"
-            if [[ -n "$model" ]]; then
-                cmd="$cmd --model $model"
+            if [[ -n "$resolved_model" ]]; then
+                cmd="$cmd --model $resolved_model"
             fi
             cmd="$cmd $permission_flag"
             echo "${prefix}${cmd}"
             ;;
         codex)
             local cmd="codex"
-            if [[ -n "$model" ]]; then
-                cmd="$cmd --model $model"
+            if [[ -n "$resolved_model" ]]; then
+                cmd="$cmd --model $resolved_model"
             fi
             cmd="$cmd --search --dangerously-bypass-approvals-and-sandbox --no-alt-screen"
             echo "$cmd"
             ;;
         copilot)
             local cmd="copilot --yolo"
-            if [[ -n "$model" ]]; then
-                cmd="$cmd --model $model"
+            if [[ -n "$resolved_model" ]]; then
+                cmd="$cmd --model $resolved_model"
             fi
             echo "$cmd"
             ;;
         kimi)
             local cmd="kimi --yolo"
-            if [[ -n "$model" ]]; then
-                cmd="$cmd --model $model"
+            if [[ -n "$resolved_model" ]]; then
+                cmd="$cmd --model $resolved_model"
             fi
             echo "$cmd"
             ;;
@@ -267,13 +379,15 @@ validate_cli_availability() {
 # エージェントが使用すべきモデル名を返す
 get_agent_model() {
     local agent_id="$1"
+    local cli_type
+    cli_type=$(get_cli_type "$agent_id")
 
     # まずsettings.yamlのcli.agents.{id}.modelを確認
     local model_from_yaml
     model_from_yaml=$(_cli_adapter_read_yaml "cli.agents.${agent_id}.model" "")
 
     if [[ -n "$model_from_yaml" ]]; then
-        echo "$model_from_yaml"
+        _cli_adapter_normalize_model_for_cli "$model_from_yaml" "$cli_type"
         return 0
     fi
 
@@ -282,7 +396,7 @@ get_agent_model() {
     model_from_models=$(_cli_adapter_read_yaml "models.${agent_id}" "")
 
     if [[ -n "$model_from_models" ]]; then
-        echo "$model_from_models"
+        _cli_adapter_normalize_model_for_cli "$model_from_models" "$cli_type"
         return 0
     fi
 
@@ -291,32 +405,17 @@ get_agent_model() {
     default_model=$(_cli_adapter_read_yaml "cli.default_model" "")
 
     if [[ -n "$default_model" ]]; then
-        echo "$default_model"
+        _cli_adapter_normalize_model_for_cli "$default_model" "$cli_type"
         return 0
     fi
 
     # デフォルトロジック（CLI種別に応じた初期値）
-    local cli_type
-    cli_type=$(get_cli_type "$agent_id")
-
     case "$cli_type" in
         kimi)
-            # Kimi CLI用デフォルトモデル
-            case "$agent_id" in
-                king|marshal)    echo "k2.5" ;;
-                soldier*)      echo "k2.5" ;;
-                *)              echo "k2.5" ;;
-            esac
+            _cli_adapter_get_default_model "$agent_id" "$cli_type"
             ;;
         *)
-            # Claude Code/Codex/Copilot用デフォルトモデル
-            case "$agent_id" in
-                king)         echo "opus" ;;
-                marshal)           echo "sonnet" ;;
-                strategist)         echo "opus" ;;
-                soldier*)      echo "sonnet" ;;
-                *)              echo "sonnet" ;;
-            esac
+            _cli_adapter_get_default_model "$agent_id" "$cli_type"
             ;;
     esac
 }
@@ -407,6 +506,9 @@ get_capability_tier() {
     fi
 
     local result
+    local alternate_model_name
+    alternate_model_name=$(_cli_adapter_get_alternate_model_name "$model_name")
+
     result=$("$CLI_ADAPTER_PROJECT_ROOT/.venv/bin/python3" -c "
 import yaml, sys
 try:
@@ -415,7 +517,15 @@ try:
     tiers = cfg.get('capability_tiers')
     if not tiers or not isinstance(tiers, dict):
         print('6'); sys.exit(0)
-    spec = tiers.get('${model_name}')
+    model_names = ['${model_name}']
+    alt = '${alternate_model_name}'
+    if alt:
+        model_names.append(alt)
+    spec = None
+    for name in model_names:
+        spec = tiers.get(name)
+        if spec:
+            break
     if not spec or not isinstance(spec, dict):
         print('6'); sys.exit(0)
     mb = spec.get('max_bloom', 6)
@@ -447,6 +557,9 @@ get_cost_group() {
     fi
 
     local result
+    local alternate_model_name
+    alternate_model_name=$(_cli_adapter_get_alternate_model_name "$model_name")
+
     result=$("$CLI_ADAPTER_PROJECT_ROOT/.venv/bin/python3" -c "
 import yaml, sys
 try:
@@ -455,7 +568,15 @@ try:
     tiers = cfg.get('capability_tiers')
     if not tiers or not isinstance(tiers, dict):
         print('unknown'); sys.exit(0)
-    spec = tiers.get('${model_name}')
+    model_names = ['${model_name}']
+    alt = '${alternate_model_name}'
+    if alt:
+        model_names.append(alt)
+    spec = None
+    for name in model_names:
+        spec = tiers.get(name)
+        if spec:
+            break
     if not spec or not isinstance(spec, dict):
         print('unknown'); sys.exit(0)
     cg = spec.get('cost_group', 'unknown')

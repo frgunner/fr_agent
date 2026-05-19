@@ -15,26 +15,26 @@ cli:
   agents:
     marshal:
       type: claude
-      model: claude-sonnet-4-6
+      model: claude-sonnet-4.6
       thinking: true
     soldier1:
       type: claude
-      model: claude-sonnet-4-6
+      model: claude-sonnet-4.6
       thinking: true
     soldier2:
       type: claude
-      model: claude-sonnet-4-6
+      model: claude-sonnet-4.6
       thinking: false
     soldier3:
       type: codex
       model: gpt-5.3-codex-spark
     soldier5:
       type: claude
-      model: claude-opus-4-6
+      model: claude-opus-4.6
       thinking: true
     strategist:
       type: claude
-      model: claude-opus-4-6
+      model: claude-opus-4.6
       thinking: true
 YAML
 
@@ -164,7 +164,7 @@ path = "${TEST_TMP}/settings_update2.yaml"
 with open(path, 'r') as f:
     data = yaml.safe_load(f) or {}
 
-data['cli']['agents']['soldier1']['model'] = 'claude-opus-4-6'
+data['cli']['agents']['soldier1']['model'] = 'claude-opus-4.6'
 
 with open(path, 'w') as f:
     yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
@@ -174,7 +174,7 @@ PYEOF
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
 
     result=$(build_cli_command "soldier1")
-    [[ "$result" == *"claude-opus-4-6"* ]]
+    [[ "$result" == *"claude-opus-4.6"* ]]
     [[ "$result" == *"--dangerously-skip-permissions"* ]]
 }
 
@@ -243,9 +243,9 @@ cli:
   default: claude
   agents:
     soldier1:
-      type: claude
-      model: claude-opus-4-6
-      thinking: true
+        type: claude
+        model: claude-opus-4.6
+        thinking: true
 YAML
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_switched.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
@@ -265,9 +265,9 @@ cli:
   default: claude
   agents:
     soldier3:
-      type: claude
-      model: claude-sonnet-4-6
-      thinking: true
+        type: claude
+        model: claude-sonnet-4.6
+        thinking: true
 YAML
     export CLI_ADAPTER_SETTINGS="${TEST_TMP}/settings_codex_to_claude.yaml"
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"

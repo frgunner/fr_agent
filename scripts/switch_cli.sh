@@ -10,13 +10,13 @@
 #   bash scripts/switch_cli.sh soldier3
 #
 #   # Codex Spark → Claude Sonnet に切替
-#   bash scripts/switch_cli.sh soldier3 --type claude --model claude-sonnet-4-6
+#   bash scripts/switch_cli.sh soldier3 --type claude --model claude-sonnet-4.6
 #
 #   # 同一CLI内でモデルだけ変更（Sonnet → Opus）
-#   bash scripts/switch_cli.sh soldier3 --model claude-opus-4-6
+#   bash scripts/switch_cli.sh soldier3 --model claude-opus-4.6
 #
 #   # 全Soldierを一括切替
-#   for i in $(seq 1 7); do bash scripts/switch_cli.sh soldier$i --type claude --model claude-sonnet-4-6; done
+#   for i in $(seq 1 7); do bash scripts/switch_cli.sh soldier$i --type claude --model claude-sonnet-4.6; done
 #
 # Flow:
 #   1. (Optional) settings.yaml を更新
@@ -50,7 +50,7 @@ usage() {
     echo ""
     echo "  agent_id   marshal, soldier1-7, strategist"
     echo "  --type     claude | codex | copilot | kimi"
-    echo "  --model    claude-sonnet-4-6 | claude-opus-4-6 | gpt-5.3-codex | etc."
+    echo "  --model    claude-sonnet-4.6 | claude-opus-4.6 | gpt-5.3-codex | etc."
     echo ""
     echo "If --type/--model omitted, uses current settings.yaml values."
     exit 1
@@ -349,16 +349,16 @@ log "=== Starting CLI switch for ${AGENT_ID} (pane: ${PANE_TARGET}) ==="
 
 # Step 0.5: --model指定時に--type未指定なら、モデル名からCLI種別を自動推定
 if [[ -n "$NEW_MODEL" && -z "$NEW_TYPE" ]]; then
-    case "$NEW_MODEL" in
-        gpt-5.3-codex*|gpt-5-codex*)
-            NEW_TYPE="codex"
-            log "Auto-inferred type=codex from model=${NEW_MODEL}"
-            ;;
-        claude-*)
-            NEW_TYPE="claude"
-            log "Auto-inferred type=claude from model=${NEW_MODEL}"
-            ;;
-    esac
+    CURRENT_TYPE=$(get_cli_type "$AGENT_ID")
+    INFERRED_TYPE=$(_cli_adapter_infer_cli_type_from_model "$NEW_MODEL" "$CURRENT_TYPE")
+    if [[ -n "$INFERRED_TYPE" ]]; then
+        NEW_TYPE="$INFERRED_TYPE"
+        log "Auto-inferred type=${NEW_TYPE} from model=${NEW_MODEL} (current=${CURRENT_TYPE:-unknown})"
+    fi
+fi
+
+if [[ -n "$NEW_MODEL" ]]; then
+    NEW_MODEL=$(_cli_adapter_normalize_model_for_cli "$NEW_MODEL" "${NEW_TYPE:-$(get_cli_type "$AGENT_ID")}")
 fi
 
 # Step 1: settings.yaml 更新（--type/--model 指定時のみ）

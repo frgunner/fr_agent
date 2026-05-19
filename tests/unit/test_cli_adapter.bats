@@ -286,16 +286,16 @@ load_adapter_with() {
     [ "$result" = "claude --model opus --permission-mode auto-approved" ]
 }
 
-@test "build_cli_command: codex + default model → codex --model sonnet ..." {
+@test "build_cli_command: codex + default model → codex --model gpt-5.3-codex ..." {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(build_cli_command "soldier5")
-    [ "$result" = "codex --model sonnet --search --dangerously-bypass-approvals-and-sandbox --no-alt-screen" ]
+    [ "$result" = "codex --model gpt-5.3-codex --search --dangerously-bypass-approvals-and-sandbox --no-alt-screen" ]
 }
 
-@test "build_cli_command: copilot → copilot --yolo" {
+@test "build_cli_command: copilot → copilot --yolo --model claude-sonnet-4.6" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(build_cli_command "soldier7")
-    [ "$result" = "copilot --yolo" ]
+    [ "$result" = "copilot --yolo --model claude-sonnet-4.6" ]
 }
 
 @test "build_cli_command: kimi + model → kimi --yolo --model k2.5" {
@@ -344,16 +344,16 @@ load_adapter_with() {
     [ "$result" = "instructions/soldier.md" ]
 }
 
-@test "get_instruction_file: soldier5 + codex → instructions/codex-soldier.md" {
+@test "get_instruction_file: soldier5 + codex → instructions/generated/codex-soldier.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_instruction_file "soldier5")
-    [ "$result" = "instructions/codex-soldier.md" ]
+    [ "$result" = "instructions/generated/codex-soldier.md" ]
 }
 
-@test "get_instruction_file: soldier7 + copilot → .github/copilot-instructions-soldier.md" {
+@test "get_instruction_file: soldier7 + copilot → instructions/generated/copilot-soldier.md" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_instruction_file "soldier7")
-    [ "$result" = ".github/copilot-instructions-soldier.md" ]
+    [ "$result" = "instructions/generated/copilot-soldier.md" ]
 }
 
 @test "get_instruction_file: soldier3 + kimi → instructions/generated/kimi-soldier.md" {
@@ -371,13 +371,13 @@ load_adapter_with() {
 @test "get_instruction_file: cli_type引数で明示指定 (codex)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_instruction_file "king" "codex")
-    [ "$result" = "instructions/codex-king.md" ]
+    [ "$result" = "instructions/generated/codex-king.md" ]
 }
 
 @test "get_instruction_file: cli_type引数で明示指定 (copilot)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_instruction_file "marshal" "copilot")
-    [ "$result" = ".github/copilot-instructions-marshal.md" ]
+    [ "$result" = "instructions/generated/copilot-marshal.md" ]
 }
 
 @test "get_instruction_file: 全CLI × 全role組み合わせ" {
@@ -387,13 +387,13 @@ load_adapter_with() {
     [ "$(get_instruction_file marshal claude)" = "instructions/marshal.md" ]
     [ "$(get_instruction_file soldier1 claude)" = "instructions/soldier.md" ]
     # codex
-    [ "$(get_instruction_file king codex)" = "instructions/codex-king.md" ]
-    [ "$(get_instruction_file marshal codex)" = "instructions/codex-marshal.md" ]
-    [ "$(get_instruction_file soldier3 codex)" = "instructions/codex-soldier.md" ]
+    [ "$(get_instruction_file king codex)" = "instructions/generated/codex-king.md" ]
+    [ "$(get_instruction_file marshal codex)" = "instructions/generated/codex-marshal.md" ]
+    [ "$(get_instruction_file soldier3 codex)" = "instructions/generated/codex-soldier.md" ]
     # copilot
-    [ "$(get_instruction_file king copilot)" = ".github/copilot-instructions-king.md" ]
-    [ "$(get_instruction_file marshal copilot)" = ".github/copilot-instructions-marshal.md" ]
-    [ "$(get_instruction_file soldier5 copilot)" = ".github/copilot-instructions-soldier.md" ]
+    [ "$(get_instruction_file king copilot)" = "instructions/generated/copilot-king.md" ]
+    [ "$(get_instruction_file marshal copilot)" = "instructions/generated/copilot-marshal.md" ]
+    [ "$(get_instruction_file soldier5 copilot)" = "instructions/generated/copilot-soldier.md" ]
     # kimi
     [ "$(get_instruction_file king kimi)" = "instructions/generated/kimi-king.md" ]
     [ "$(get_instruction_file marshal kimi)" = "instructions/generated/kimi-marshal.md" ]
@@ -526,6 +526,20 @@ load_adapter_with() {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
     result=$(get_agent_model "soldier5")
     [ "$result" = "gpt-5" ]
+}
+
+@test "get_agent_model: copilotのsonnet別名 → claude-sonnet-4.6 に正規化" {
+    cat > "${TEST_TMP}/settings_copilot_alias.yaml" << 'YAML'
+cli:
+  default: copilot
+  agents:
+    soldier1:
+      type: copilot
+      model: sonnet
+YAML
+    load_adapter_with "${TEST_TMP}/settings_copilot_alias.yaml"
+    result=$(get_agent_model "soldier1")
+    [ "$result" = "claude-sonnet-4.6" ]
 }
 
 @test "get_agent_model: 未知agent → sonnet (デフォルト)" {
@@ -711,7 +725,7 @@ cli:
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
     result=$(build_cli_command "soldier1")
-    [ "$result" = "claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
+    [ "$result" = "claude --model claude-sonnet-4.6 --dangerously-skip-permissions" ]
 }
 
 @test "build_cli_command: thinking:false → MAX_THINKING_TOKENS=0 prefix" {
@@ -726,7 +740,7 @@ cli:
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
     result=$(build_cli_command "soldier1")
-    [ "$result" = "MAX_THINKING_TOKENS=0 claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
+    [ "$result" = "MAX_THINKING_TOKENS=0 claude --model claude-sonnet-4.6 --dangerously-skip-permissions" ]
 }
 
 @test "build_cli_command: thinking未設定 → MAX_THINKING_TOKENS=0 なし (デフォルトThinking ON)" {
@@ -740,7 +754,33 @@ cli:
 YAML
     load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
     result=$(build_cli_command "soldier1")
-    [ "$result" = "claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
+    [ "$result" = "claude --model claude-sonnet-4.6 --dangerously-skip-permissions" ]
+}
+
+@test "build_cli_command: legacy Copilot model spelling is normalized" {
+    cat > "${TEST_TMP}/settings_copilot_legacy_model.yaml" << 'YAML'
+cli:
+  default: copilot
+  default_model: claude-sonnet-4-6
+  agents:
+    soldier1:
+      type: copilot
+YAML
+    load_adapter_with "${TEST_TMP}/settings_copilot_legacy_model.yaml"
+    result=$(build_cli_command "soldier1")
+    [ "$result" = "copilot --yolo --model claude-sonnet-4.6" ]
+}
+
+@test "_cli_adapter_infer_cli_type_from_model: claude-sonnet-4.6 + current copilot → copilot" {
+    load_adapter_with "${TEST_TMP}/settings_none.yaml"
+    result=$(_cli_adapter_infer_cli_type_from_model "claude-sonnet-4.6" "copilot")
+    [ "$result" = "copilot" ]
+}
+
+@test "_cli_adapter_infer_cli_type_from_model: claude-sonnet-4.6 + no current CLI → copilot" {
+    load_adapter_with "${TEST_TMP}/settings_none.yaml"
+    result=$(_cli_adapter_infer_cli_type_from_model "claude-sonnet-4.6" "")
+    [ "$result" = "copilot" ]
 }
 
 @test "build_cli_command: codex + thinking:false → MAX_THINKING_TOKENS=0 なし (Codexには無関係)" {
